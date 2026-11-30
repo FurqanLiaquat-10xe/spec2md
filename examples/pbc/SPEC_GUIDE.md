@@ -12,8 +12,8 @@ The PBC buffers packets from an upstream streaming interface in on-chip SRAM and
 | Interface | Signals | Direction |
 |---|---|---|
 | Clock & Reset | 2 | 2 IN |
-| in_* signals | 4 | 3 IN, 1 OUT |
-| dma_* signals | 2 | 1 OUT, 1 IN |
+| in_&#42; signals | 4 | 3 IN, 1 OUT |
+| dma_&#42; signals | 2 | 1 OUT, 1 IN |
 | Interrupts | 1 | 1 OUT |
 
 **At a glance:** 3 main blocks (section 5); 1 state machine(s) (section 7); 2 registers (section 11); 4 open questions (section 12).
@@ -46,8 +46,8 @@ Used often but never defined: `FSM` (8×), `SRAM` (4×). Ask what they mean.
 What goes in and what comes out. Full details are in section 10.
 
 - **Clock & Reset** — IN: `clk`, `rst_n`
-- **in_* signals** — IN: `in_valid`, `in_data`, `in_last`; OUT: `in_ready`
-- **dma_* signals** — OUT: `dma_req`; IN: `dma_ack`
+- **in_&#42; signals** — IN: `in_valid`, `in_data`, `in_last`; OUT: `in_ready`
+- **dma_&#42; signals** — OUT: `dma_req`; IN: `dma_ack`
 - **Interrupts** — OUT: `irq_err`
 
 ![Interface: who drives which signal](assets/diagrams/interface.png)
@@ -75,6 +75,7 @@ flowchart LR
 ```
 
 </details>
+
 _Blue edges run from the first block to the second, orange edges run back; widths in brackets, 1-bit signals unmarked._
 
 ## 5. Architecture & Data Flow
@@ -105,6 +106,7 @@ flowchart LR
 ```
 
 </details>
+
 | Block | Role | Source |
 |---|---|---|
 | **Ingress Unit** | Receives beats and writes them to the buffer | [p.2 §4](../../tests/fixtures/pbc_spec.pdf#page=2) |
@@ -157,6 +159,7 @@ stateDiagram-v2
 ```
 
 </details>
+
 | From | To | Condition | Source |
 |---|---|---|---|
 | `IDLE` | `WAIT_DATA` | in_valid asserted | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
@@ -270,7 +273,7 @@ Most real bugs live here. What the spec says, and what it leaves open:
 
 </details>
 
-<details><summary><b>in_* signals</b> (4 signals)</summary>
+<details><summary><b>in_&#42; signals</b> (4 signals)</summary>
 
 | Signal | Dir | Width | Clock | Reset | Description | Source |
 |---|---|---|---|---|---|---|
@@ -281,7 +284,7 @@ Most real bugs live here. What the spec says, and what it leaves open:
 
 </details>
 
-<details><summary><b>dma_* signals</b> (2 signals)</summary>
+<details><summary><b>dma_&#42; signals</b> (2 signals)</summary>
 
 | Signal | Dir | Width | Clock | Reset | Description | Source |
 |---|---|---|---|---|---|---|

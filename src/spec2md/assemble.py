@@ -57,7 +57,8 @@ class Writer:
 
 
 def esc(s) -> str:
-    return re.sub(r"\s+", " ", str(s or "")).replace("|", "\\|").strip()
+    # "*" as an entity: literal in Markdown text, tables and inline HTML alike ("req_* signals" is not emphasis)
+    return re.sub(r"\s+", " ", str(s or "")).replace("|", "\\|").replace("*", "&#42;").strip()
 
 
 def _sec_name(s) -> str:
@@ -382,7 +383,7 @@ def _render_diagrams(W: Writer, out: Path) -> None:
     for i, ((png, code, alt), good) in enumerate(zip(W.diagrams, ok)):
         if good:
             block = [f"![{alt}]({png.relative_to(out).as_posix()})", "", "<details><summary>Mermaid source</summary>", "",
-                     "```mermaid", code, "```", "", "</details>"]
+                     "```mermaid", code, "```", "", "</details>", ""]  # blank line ends the HTML block
         else:
             block = (["_Diagram failed to render to an image; Mermaid source below._", ""] if mmdc_ok() else []) + ["```mermaid", code, "```"]
         W.md[W.md.index(f"\x00diagram{i}\x00")] = "\n".join(block)

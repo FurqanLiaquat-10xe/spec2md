@@ -11,8 +11,8 @@ When a design progresses from simulation to hardware implementation, a user’s 
 
 | Interface | Signals | Direction |
 |---|---|---|
-| req_* signals | 5 | 4 DTM→DM, 1 DM→DTM |
-| rsp_* signals | 4 | 3 DM→DTM, 1 DTM→DM |
+| req_&#42; signals | 5 | 4 DTM→DM, 1 DM→DTM |
+| rsp_&#42; signals | 4 | 3 DM→DTM, 1 DTM→DM |
 
 **At a glance:** 2 figure(s) copied from the spec (sections 5, 7, 8); 102 registers (section 11).
 
@@ -40,8 +40,8 @@ _Run with a model (--provider) to extract design intent._
 
 What goes in and what comes out. Full details are in section 10.
 
-- **req_* signals** — DTM→DM: `REQ_VALID`, `REQ_ADDRESS`, `REQ_DATA`, `REQ_OP`; DM→DTM: `REQ_READY`
-- **rsp_* signals** — DM→DTM: `RSP_VALID`, `RSP_DATA`, `RSP_OP`; DTM→DM: `RSP_READY`
+- **req_&#42; signals** — DTM→DM: `REQ_VALID`, `REQ_ADDRESS`, `REQ_DATA`, `REQ_OP`; DM→DTM: `REQ_READY`
+- **rsp_&#42; signals** — DM→DTM: `RSP_VALID`, `RSP_DATA`, `RSP_OP`; DTM→DM: `RSP_READY`
 
 ![Interface: who drives which signal](assets/diagrams/interface.png)
 
@@ -64,6 +64,7 @@ flowchart LR
 ```
 
 </details>
+
 _Blue edges run from the first block to the second, orange edges run back; widths in brackets, 1-bit signals unmarked._
 
 ## 5. Architecture & Data Flow
@@ -193,7 +194,7 @@ Most real bugs live here. What the spec says, and what it leaves open:
 
 ## 10. Signal Reference
 
-<details><summary><b>req_* signals</b> (5 signals)</summary>
+<details><summary><b>req_&#42; signals</b> (5 signals)</summary>
 
 | Signal | Dir | Width | Clock | Reset | Description | Source |
 |---|---|---|---|---|---|---|
@@ -205,7 +206,7 @@ Most real bugs live here. What the spec says, and what it leaves open:
 
 </details>
 
-<details><summary><b>rsp_* signals</b> (4 signals)</summary>
+<details><summary><b>rsp_&#42; signals</b> (4 signals)</summary>
 
 | Signal | Dir | Width | Clock | Reset | Description | Source |
 |---|---|---|---|---|---|---|
