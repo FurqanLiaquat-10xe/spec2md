@@ -1,0 +1,3679 @@
+{
+ "signals": [
+  {
+   "n": "REQ_VALID",
+   "dir": "DTM→DM",
+   "w": "1",
+   "clk": "",
+   "rst": "",
+   "d": "Indicates that a valid request is pending",
+   "g": "req_* signals",
+   "s": [
+    1659
+   ],
+   "o": "table"
+  },
+  {
+   "n": "REQ_READY",
+   "dir": "DM→DTM",
+   "w": "1",
+   "clk": "",
+   "rst": "",
+   "d": "Indicates that the DM is able to process a request",
+   "g": "req_* signals",
+   "s": [
+    1660
+   ],
+   "o": "table"
+  },
+  {
+   "n": "REQ_ADDRESS",
+   "dir": "DTM→DM",
+   "w": "abits",
+   "clk": "",
+   "rst": "",
+   "d": "Requested address",
+   "g": "req_* signals",
+   "s": [
+    1661
+   ],
+   "o": "table"
+  },
+  {
+   "n": "REQ_DATA",
+   "dir": "DTM→DM",
+   "w": "32",
+   "clk": "",
+   "rst": "",
+   "d": "Requested data",
+   "g": "req_* signals",
+   "s": [
+    1662
+   ],
+   "o": "table"
+  },
+  {
+   "n": "REQ_OP",
+   "dir": "DTM→DM",
+   "w": "2",
+   "clk": "",
+   "rst": "",
+   "d": "Same meaning as the op field",
+   "g": "req_* signals",
+   "s": [
+    1663
+   ],
+   "o": "table"
+  },
+  {
+   "n": "RSP_VALID",
+   "dir": "DM→DTM",
+   "w": "1",
+   "clk": "",
+   "rst": "",
+   "d": "Indicates that a valid respond is pending",
+   "g": "rsp_* signals",
+   "s": [
+    1664
+   ],
+   "o": "table"
+  },
+  {
+   "n": "RSP_READY",
+   "dir": "DTM→DM",
+   "w": "1",
+   "clk": "",
+   "rst": "",
+   "d": "Indicates that the DTM is able to process a respond",
+   "g": "rsp_* signals",
+   "s": [
+    1665
+   ],
+   "o": "table"
+  },
+  {
+   "n": "RSP_DATA",
+   "dir": "DM→DTM",
+   "w": "32",
+   "clk": "",
+   "rst": "",
+   "d": "Response data",
+   "g": "rsp_* signals",
+   "s": [
+    1666
+   ],
+   "o": "table"
+  },
+  {
+   "n": "RSP_OP",
+   "dir": "DM→DTM",
+   "w": "2",
+   "clk": "",
+   "rst": "",
+   "d": "Same meaning as the op field",
+   "g": "rsp_* signals",
+   "s": [
+    1667
+   ],
+   "o": "table"
+  }
+ ],
+ "registers": [
+  {
+   "n": "Abstract Data 0 (data0)",
+   "off": "0x04",
+   "acc": "",
+   "rst": "",
+   "d": "data0 through data11 are registers that may be read or changed by abstract commands.",
+   "fields": [],
+   "s": [
+    480,
+    707
+   ]
+  },
+  {
+   "n": "Abstract Data 1 (data1)",
+   "off": "0x05",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    481
+   ]
+  },
+  {
+   "n": "Abstract Data 2 (data2)",
+   "off": "0x06",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    482
+   ]
+  },
+  {
+   "n": "Abstract Data 3 (data3)",
+   "off": "0x07",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    483
+   ]
+  },
+  {
+   "n": "Abstract Data 4 (data4)",
+   "off": "0x08",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    484
+   ]
+  },
+  {
+   "n": "Abstract Data 5 (data5)",
+   "off": "0x09",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    485
+   ]
+  },
+  {
+   "n": "Abstract Data 6 (data6)",
+   "off": "0x0a",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    486
+   ]
+  },
+  {
+   "n": "Abstract Data 7 (data7)",
+   "off": "0x0b",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    487
+   ]
+  },
+  {
+   "n": "Abstract Data 8 (data8)",
+   "off": "0x0c",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    488
+   ]
+  },
+  {
+   "n": "Abstract Data 9 (data9)",
+   "off": "0x0d",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    489
+   ]
+  },
+  {
+   "n": "Abstract Data 10 (data10)",
+   "off": "0x0e",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    490
+   ]
+  },
+  {
+   "n": "Abstract Data 11 (data11)",
+   "off": "0x0f",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    491
+   ]
+  },
+  {
+   "n": "Debug Module Control (dmcontrol)",
+   "off": "0x10",
+   "acc": "",
+   "rst": "",
+   "d": "This register controls the overall Debug Module as well as the currently selected harts, as defined in hasel.",
+   "fields": [
+    {
+     "n": "haltreq",
+     "msb": 31,
+     "lsb": 31,
+     "acc": "WARZ",
+     "rst": "-",
+     "d": "Writing 0 clears the halt request bit for all currently\nselected harts. This may cancel outstanding halt requests\nfor those harts.\nWriting 1 sets the halt request bit for all currently selected\nharts. Running harts will halt whenever their halt request\nbit is set.\nWrites apply to the new value of hartsel and hasel.\nWrites to this bit should be ignored while an abstract\ncommand is executing.",
+     "s": [
+      605
+     ]
+    },
+    {
+     "n": "resumereq",
+     "msb": 30,
+     "lsb": 30,
+     "acc": "W1",
+     "rst": "-",
+     "d": "Writing 1 causes the currently selected harts to resume\nonce, if they are halted when the write occurs. It also clears\nthe resume ack bit for those harts.\nresumereq is ignored if haltreq is set.\nWrites apply to the new value of hartsel and hasel.\nWrites to this bit should be ignored while an abstract\ncommand is executing.",
+     "s": [
+      606
+     ]
+    },
+    {
+     "n": "hartreset",
+     "msb": 29,
+     "lsb": 29,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This optional field writes the reset bit for all the currently\nselected harts. To perform a reset the debugger writes 1,\nand then writes 0 to deassert the reset signal.\nWhile this bit is 1, the debugger must not change which\nharts are selected.\nIf this feature is not implemented, the bit always stays 0,\nso after writing 1 the debugger can read the register back to\nsee if the feature is supported.\nWrites apply to the new value of hartsel and hasel.",
+     "s": [
+      607
+     ]
+    },
+    {
+     "n": "ackhavereset",
+     "msb": 28,
+     "lsb": 28,
+     "acc": "W1",
+     "rst": "-",
+     "d": "0 (nop): No effect.\n1 (ack): Clears havereset for any selected harts.\nWrites apply to the new value of hartsel and hasel.\nWrites to this bit should be ignored while an abstract\ncommand is executing.",
+     "s": [
+      608
+     ]
+    },
+    {
+     "n": "ackunavail",
+     "msb": 27,
+     "lsb": 27,
+     "acc": "W1",
+     "rst": "-",
+     "d": "0 (nop): No effect.\n1 (ack): Clears unavail for any selected harts that are\ncurrently available.\nWrites apply to the new value of hartsel and hasel.",
+     "s": [
+      609
+     ]
+    },
+    {
+     "n": "hasel",
+     "msb": 26,
+     "lsb": 26,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "Selects the definition of currently selected harts.\n0 (single): There is a single currently selected hart, that is\nselected by hartsel.\n1 (multiple): There may be multiple currently selected\nharts — the hart selected by hartsel, plus those selected by\nthe hart array mask register.\nAn implementation which does not implement the hart\narray mask register must tie this field to 0. A debugger\nwhich wishes to use the hart array mask register feature\nshould set this bit and read back to see if the functionality\nis supported.",
+     "s": [
+      612
+     ]
+    },
+    {
+     "n": "hartsello",
+     "msb": 25,
+     "lsb": 16,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The low 10 bits of hartsel: the DM-specific index of the\nhart to select. This hart is always part of the currently\nselected harts.",
+     "s": [
+      613
+     ]
+    },
+    {
+     "n": "hartselhi",
+     "msb": 15,
+     "lsb": 6,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The high 10 bits of hartsel: the DM-specific index of the\nhart to select. This hart is always part of the currently\nselected harts.",
+     "s": [
+      614
+     ]
+    },
+    {
+     "n": "setkeepalive",
+     "msb": 5,
+     "lsb": 5,
+     "acc": "W1",
+     "rst": "-",
+     "d": "This optional field sets keepalive for all currently selected\nharts, unless clrkeepalive is simultaneously set to 1.\nWrites apply to the new value of hartsel and hasel.",
+     "s": [
+      615
+     ]
+    },
+    {
+     "n": "clrkeepalive",
+     "msb": 4,
+     "lsb": 4,
+     "acc": "W1",
+     "rst": "-",
+     "d": "This optional field clears keepalive for all currently\nselected harts.\nWrites apply to the new value of hartsel and hasel.",
+     "s": [
+      616
+     ]
+    },
+    {
+     "n": "setresethaltreq",
+     "msb": 3,
+     "lsb": 3,
+     "acc": "W1",
+     "rst": "-",
+     "d": "This optional field writes the halt-on-reset request bit for\nall currently selected harts, unless clrresethaltreq is\nsimultaneously set to 1. When set to 1, each selected hart\nwill halt upon the next deassertion of its reset. The halt-\non-reset request bit is not automatically cleared. The\ndebugger must write to clrresethaltreq to clear it.\nWrites apply to the new value of hartsel and hasel.\nIf hasresethaltreq is 0, this field is not implemented.\nWrites to this bit should be ignored while an abstract\ncommand is executing.",
+     "s": [
+      617
+     ]
+    },
+    {
+     "n": "clrresethaltreq",
+     "msb": 2,
+     "lsb": 2,
+     "acc": "W1",
+     "rst": "-",
+     "d": "This optional field clears the halt-on-reset request bit for\nall currently selected harts.\nWrites apply to the new value of hartsel and hasel.\nWrites to this bit should be ignored while an abstract\ncommand is executing.",
+     "s": [
+      618
+     ]
+    },
+    {
+     "n": "ndmreset",
+     "msb": 1,
+     "lsb": 1,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "This bit controls the reset signal from the DM to the rest of\nthe hardware platform. The signal should reset every part\nof the hardware platform, including every hart, except for\nthe DM and any logic required to access the DM. To\nperform a hardware platform reset the debugger writes 1,\nand then writes 0 to deassert the reset.",
+     "s": [
+      621
+     ]
+    },
+    {
+     "n": "dmactive",
+     "msb": 0,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "This bit serves as a reset signal for the Debug Module\nitself. After changing the value of this bit, the debugger\nmust poll dmcontrol until dmactive has taken the\nrequested value before performing any action that\nassumes the requested dmactive state change has\ncompleted. Hardware may take an arbitrarily long time to\ncomplete activation or deactivation and will indicate\ncompletion by setting dmactive to the requested value.\nDuring this time, the DM may ignore any register writes.\n0 (inactive): The module’s state, including authentication\nmechanism, takes its reset values (the dmactive bit is the\nonly bit which can be written to something other than its\nreset value). Any accesses to the module may fail.\nSpecifically, version might not return correct data.\nWhen this value is written, the DM may ignore any other\nbits written to {dmcontrol} in the same write.\n1 (active): The module functions normally.\nNo other mechanism should exist that may result in\nresetting the Debug Module after power up.\nTo place the Debug Module into a known state, a debugger\nshould write 0 to dmactive, poll until dmactive is observed\n0, write 1 to dmactive, and poll until dmactive is observed\n1.\nImplementations may pay attention to this bit to further\naid debugging, for example by preventing the Debug\nModule from being power gated while debugging is active.",
+     "s": [
+      622
+     ]
+    }
+   ],
+   "s": [
+    492,
+    604,
+    593
+   ]
+  },
+  {
+   "n": "Debug Module Status (dmstatus)",
+   "off": "0x11",
+   "acc": "",
+   "rst": "",
+   "d": "This register reports status for the overall Debug Module as well as the currently selected harts, as defined in hasel.",
+   "fields": [
+    {
+     "n": "ndmresetpending",
+     "msb": 24,
+     "lsb": 24,
+     "acc": "R",
+     "rst": "-",
+     "d": "0 (false): Unimplemented, or ndmreset is zero and no\nndmreset is currently in progress.\n1 (true): ndmreset is currently nonzero, or there is an\nndmreset in progress.",
+     "s": [
+      568
+     ]
+    },
+    {
+     "n": "stickyunavail",
+     "msb": 23,
+     "lsb": 23,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "0 (current): The per-hart unavail bits reflect the current\nstate of the hart.\n1 (sticky): The per-hart unavail bits are sticky. Once they\nare set, they will not clear until the debugger acknowledges\nthem using ackunavail.",
+     "s": [
+      569
+     ]
+    },
+    {
+     "n": "impebreak",
+     "msb": 22,
+     "lsb": 22,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "If 1, then there is an implicit ebreak instruction at the\nnon-existent word immediately after the Program Buffer.\nThis saves the debugger from having to write the ebreak\nitself, and allows the Program Buffer to be one word\nsmaller.\nThis must be 1 when progbufsize is 1.",
+     "s": [
+      570
+     ]
+    },
+    {
+     "n": "allhavereset",
+     "msb": 19,
+     "lsb": 19,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when all currently selected harts have been\nreset and reset has not been acknowledged for any of\nthem.",
+     "s": [
+      571
+     ]
+    },
+    {
+     "n": "anyhavereset",
+     "msb": 18,
+     "lsb": 18,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when at least one currently selected hart has\nbeen reset and reset has not been acknowledged for that\nhart.",
+     "s": [
+      572
+     ]
+    },
+    {
+     "n": "allresumeack",
+     "msb": 17,
+     "lsb": 17,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when all currently selected harts have their\nresume ack bit set.",
+     "s": [
+      575
+     ]
+    },
+    {
+     "n": "anyresumeack",
+     "msb": 16,
+     "lsb": 16,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when any currently selected hart has its\nresume ack bit set.",
+     "s": [
+      576
+     ]
+    },
+    {
+     "n": "allnonexistent",
+     "msb": 15,
+     "lsb": 15,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when all currently selected harts do not exist\nin this hardware platform.",
+     "s": [
+      577
+     ]
+    },
+    {
+     "n": "anynonexistent",
+     "msb": 14,
+     "lsb": 14,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when any currently selected hart does not\nexist in this hardware platform.",
+     "s": [
+      578
+     ]
+    },
+    {
+     "n": "allunavail",
+     "msb": 13,
+     "lsb": 13,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when all currently selected harts are\nunavailable, or (if stickyunavail is 1) were unavailable\nwithout that being acknowledged.",
+     "s": [
+      579
+     ]
+    },
+    {
+     "n": "anyunavail",
+     "msb": 12,
+     "lsb": 12,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when any currently selected hart is\nunavailable, or (if stickyunavail is 1) was unavailable\nwithout that being acknowledged.",
+     "s": [
+      580
+     ]
+    },
+    {
+     "n": "allrunning",
+     "msb": 11,
+     "lsb": 11,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when all currently selected harts are\nrunning.",
+     "s": [
+      581
+     ]
+    },
+    {
+     "n": "anyrunning",
+     "msb": 10,
+     "lsb": 10,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when any currently selected hart is running.",
+     "s": [
+      582
+     ]
+    },
+    {
+     "n": "allhalted",
+     "msb": 9,
+     "lsb": 9,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when all currently selected harts are halted.",
+     "s": [
+      583
+     ]
+    },
+    {
+     "n": "anyhalted",
+     "msb": 8,
+     "lsb": 8,
+     "acc": "R",
+     "rst": "-",
+     "d": "This field is 1 when any currently selected hart is halted.",
+     "s": [
+      584
+     ]
+    },
+    {
+     "n": "authenticated",
+     "msb": 7,
+     "lsb": 7,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "0 (false): Authentication is required before using the DM.\n1 (true): The authentication check has passed.\nOn components that don’t implement authentication, this\nbit must be preset as 1.",
+     "s": [
+      585
+     ]
+    },
+    {
+     "n": "authbusy",
+     "msb": 6,
+     "lsb": 6,
+     "acc": "R",
+     "rst": "0",
+     "d": "0 (ready): The authentication module is ready to process\nthe next read/write to authdata.\n1 (busy): The authentication module is busy. Accessing\nauthdata results in unspecified behavior.\nauthbusy only becomes set in immediate response to an\naccess to authdata.",
+     "s": [
+      586
+     ]
+    },
+    {
+     "n": "hasresethaltreq",
+     "msb": 5,
+     "lsb": 5,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "1 if this Debug Module supports halt-on-reset functionality\ncontrollable by the setresethaltreq and clrresethaltreq bits.\n0 otherwise.",
+     "s": [
+      587
+     ]
+    },
+    {
+     "n": "confstrptrvalid",
+     "msb": 4,
+     "lsb": 4,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "0 (invalid): confstrptr0--confstrptr3 hold information\nwhich is not relevant to the configuration structure.\n1 (valid): confstrptr0--confstrptr3 hold the address of the\nconfiguration structure.",
+     "s": [
+      588
+     ]
+    },
+    {
+     "n": "version",
+     "msb": 3,
+     "lsb": 0,
+     "acc": "R",
+     "rst": "3",
+     "d": "0 (none): There is no Debug Module present.\n1 (0.11): There is a Debug Module and it conforms to\nversion 0.11 of this specification.\n2 (0.13): There is a Debug Module and it conforms to\nversion 0.13 of this specification.\n3 (1.0): There is a Debug Module and it conforms to\nversion 1.0 of this specification.\n15 (custom): There is a Debug Module but it does not\nconform to any available version of this spec.",
+     "s": [
+      591
+     ]
+    }
+   ],
+   "s": [
+    493,
+    567,
+    558
+   ]
+  },
+  {
+   "n": "Hart Info (hartinfo)",
+   "off": "0x12",
+   "acc": "",
+   "rst": "",
+   "d": "This register gives information about the hart currently selected by hartsel.",
+   "fields": [
+    {
+     "n": "nscratch",
+     "msb": 23,
+     "lsb": 20,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Number of dscratch registers available for the debugger to\nuse during program buffer execution, starting from\ndscratch0. The debugger can make no assumptions about\nthe contents of these registers between commands.",
+     "s": [
+      632
+     ]
+    },
+    {
+     "n": "dataaccess",
+     "msb": 16,
+     "lsb": 16,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "0 (csr): The data registers are shadowed in the hart by\nCSRs. Each CSR is DXLEN bits in size, and corresponds to\na single argument, per Table 2.\n1 (memory): The data registers are shadowed in the hart’s\nmemory map. Each register takes up 4 bytes in the\nmemory map.",
+     "s": [
+      633
+     ]
+    },
+    {
+     "n": "datasize",
+     "msb": 15,
+     "lsb": 12,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "If dataaccess is 0: Number of CSRs dedicated to shadowing\nthe data registers.\nIf dataaccess is 1: Number of 32-bit words in the memory\nmap dedicated to shadowing the data registers.\nSince there are at most 12 data registers, the value in this\nregister must be 12 or smaller.",
+     "s": [
+      634
+     ]
+    },
+    {
+     "n": "dataaddr",
+     "msb": 11,
+     "lsb": 0,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "If dataaccess is 0: The number of the first CSR dedicated\nto shadowing the data registers.\nIf dataaccess is 1: Address of RAM where the data registers\nare shadowed. This address is sign extended giving a range\nof -2048 to 2047, easily addressed with a load or store\nusing x0 as the address register.",
+     "s": [
+      635
+     ]
+    }
+   ],
+   "s": [
+    494,
+    631,
+    624
+   ]
+  },
+  {
+   "n": "Halt Summary 1 (haltsum1)",
+   "off": "0x13",
+   "acc": "",
+   "rst": "",
+   "d": "Each bit in this read-only register indicates whether any of a group of harts is halted or not.",
+   "fields": [],
+   "s": [
+    495,
+    745
+   ]
+  },
+  {
+   "n": "Hart Array Window Select (hawindowsel)",
+   "off": "0x14",
+   "acc": "",
+   "rst": "",
+   "d": "This register selects which of the 32-bit portion of the hart array mask register (see Section 3.3.2) is accessible in hawindow.",
+   "fields": [
+    {
+     "n": "hawindowsel",
+     "msb": 14,
+     "lsb": 0,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The high bits of this field may be tied to 0, depending on\nhow large the array mask register is. E.g. on a hardware\nplatform with 48 harts only bit 0 of this field may actually\nbe writable.",
+     "s": [
+      642
+     ]
+    }
+   ],
+   "s": [
+    496,
+    641,
+    637
+   ]
+  },
+  {
+   "n": "Hart Array Window (hawindow)",
+   "off": "0x15",
+   "acc": "",
+   "rst": "",
+   "d": "This register selects which of the 32-bit portion of the hart array mask register (see Section 3.3.2) is accessible in hawindow.",
+   "fields": [],
+   "s": [
+    497,
+    637
+   ]
+  },
+  {
+   "n": "Abstract Control and Status (abstractcs)",
+   "off": "0x16",
+   "acc": "",
+   "rst": "",
+   "d": "Writing this register while an abstract command is executing causes cmderr to become 1 (busy) once the command completes (busy becomes 0).",
+   "fields": [
+    {
+     "n": "progbufsize",
+     "msb": 28,
+     "lsb": 24,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Size of the Program Buffer, in 32-bit words. Valid sizes are\n0 - 16.",
+     "s": [
+      655
+     ]
+    },
+    {
+     "n": "busy",
+     "msb": 12,
+     "lsb": 12,
+     "acc": "R",
+     "rst": "0",
+     "d": "0 (ready): There is no abstract command currently being\nexecuted.\n1 (busy): An abstract command is currently being executed.\nThis bit is set as soon as command is written, and is not\ncleared until that command has completed.",
+     "s": [
+      656
+     ]
+    },
+    {
+     "n": "relaxedpriv",
+     "msb": 11,
+     "lsb": 11,
+     "acc": "WARL",
+     "rst": "Preset",
+     "d": "This optional bit controls whether program buffer and\nabstract memory accesses are performed with the exact\nand full set of permission checks that apply based on the\ncurrent architectural state of the hart performing the\naccess, or with a relaxed set of permission checks (e.g. PMP\nrestrictions are ignored). The details of the latter are\nimplementation-specific.\n0 (full checks): Full permission checks apply.\n1 (relaxed checks): Relaxed permission checks apply.",
+     "s": [
+      657
+     ]
+    },
+    {
+     "n": "cmderr",
+     "msb": 10,
+     "lsb": 8,
+     "acc": "R/W1C",
+     "rst": "0",
+     "d": "Gets set if an abstract command fails. The bits in this field\nremain set until they are cleared by writing 1 to them. No\nabstract command is started until the value is reset to 0.\nThis field only contains a valid value if busy is 0.\n0 (none): No error.\n1 (busy): An abstract command was executing while\ncommand, abstractcs, or abstractauto was written, or when\none of the data or progbuf registers was read or written.\nThis status is only written if cmderr contains 0.\n2 (not supported): The command in command is not\nsupported. It may be supported with different options set,\nbut it will not be supported at a later time when the hart or\nsystem state are different.\n3 (exception): An exception occurred while executing the\ncommand (e.g. while executing the Program Buffer).\n4 (halt/resume): The abstract command couldn’t execute\nbecause the hart wasn’t in the required state\n(running/halted), or unavailable.\n5 (bus): The abstract command failed due to a bus error\n(e.g. alignment, access size, or timeout).\n6 (reserved): Reserved for future use.\n7 (other): The command failed for another reason.",
+     "s": [
+      660
+     ]
+    },
+    {
+     "n": "datacount",
+     "msb": 3,
+     "lsb": 0,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Number of data registers that are implemented as part of\nthe abstract command interface. Valid sizes are 1 — 12.",
+     "s": [
+      661
+     ]
+    }
+   ],
+   "s": [
+    498,
+    654,
+    650
+   ]
+  },
+  {
+   "n": "Abstract Command (command)",
+   "off": "0x17",
+   "acc": "",
+   "rst": "",
+   "d": "The DM supports a set of abstract commands, most of which are optional.",
+   "fields": [
+    {
+     "n": "cmdtype",
+     "msb": 31,
+     "lsb": 24,
+     "acc": "WARZ",
+     "rst": "0",
+     "d": "The type determines the overall functionality of this\nabstract command.",
+     "s": [
+      670
+     ]
+    },
+    {
+     "n": "control",
+     "msb": 23,
+     "lsb": 0,
+     "acc": "WARZ",
+     "rst": "0",
+     "d": "This field is interpreted in a command-specific manner,\ndescribed for each abstract command.",
+     "s": [
+      671
+     ]
+    }
+   ],
+   "s": [
+    499,
+    669,
+    328
+   ]
+  },
+  {
+   "n": "Abstract Command Autoexec (abstractauto)",
+   "off": "0x18",
+   "acc": "",
+   "rst": "",
+   "d": "This register is optional.",
+   "fields": [
+    {
+     "n": "autoexecprogbuf",
+     "msb": 31,
+     "lsb": 16,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When a bit in this field is 1, read or write accesses to the\ncorresponding progbuf word cause the DM to act as if the\ncurrent value in command was written there again after\nthe access to progbuf completes.",
+     "s": [
+      680
+     ]
+    },
+    {
+     "n": "autoexecdata",
+     "msb": 11,
+     "lsb": 0,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When a bit in this field is 1, read or write accesses to the\ncorresponding data word cause the DM to act as if the\ncurrent value in command was written there again after\nthe access to data completes.",
+     "s": [
+      681
+     ]
+    }
+   ],
+   "s": [
+    500,
+    679,
+    673
+   ]
+  },
+  {
+   "n": "Configuration Structure Pointer 0 (confstrptr0)",
+   "off": "0x19",
+   "acc": "",
+   "rst": "",
+   "d": "When confstrptrvalid is set, reading this register returns bits 31:0 of the configuration structure pointer.",
+   "fields": [],
+   "s": [
+    501,
+    683
+   ]
+  },
+  {
+   "n": "Configuration Structure Pointer 1 (confstrptr1)",
+   "off": "0x1a",
+   "acc": "",
+   "rst": "",
+   "d": "When confstrptrvalid is set, reading this register returns bits 63:32 of the configuration structure pointer.",
+   "fields": [],
+   "s": [
+    502,
+    690
+   ]
+  },
+  {
+   "n": "Configuration Structure Pointer 2 (confstrptr2)",
+   "off": "0x1b",
+   "acc": "",
+   "rst": "",
+   "d": "When confstrptrvalid is set, reading this register returns bits 95:64 of the configuration structure pointer.",
+   "fields": [],
+   "s": [
+    503,
+    694
+   ]
+  },
+  {
+   "n": "Configuration Structure Pointer 3 (confstrptr3)",
+   "off": "0x1c",
+   "acc": "",
+   "rst": "",
+   "d": "When confstrptrvalid is set, reading this register returns bits 127:96 of the configuration structure pointer.",
+   "fields": [],
+   "s": [
+    504,
+    698
+   ]
+  },
+  {
+   "n": "Next Debug Module (nextdm)",
+   "off": "0x1d",
+   "acc": "",
+   "rst": "",
+   "d": "If there is more than one DM accessible on this DMI, this register contains the base address of the next one in the chain, or 0 if this is the last one in the chain.",
+   "fields": [],
+   "s": [
+    505,
+    702
+   ]
+  },
+  {
+   "n": "Custom Features (custom)",
+   "off": "0x1f",
+   "acc": "",
+   "rst": "",
+   "d": "This optional register may be used for non-standard features.",
+   "fields": [],
+   "s": [
+    506,
+    861
+   ]
+  },
+  {
+   "n": "Program Buffer 0 (progbuf0)",
+   "off": "0x20",
+   "acc": "",
+   "rst": "",
+   "d": "progbuf0 through progbuf15 must provide write access to the optional program buffer.",
+   "fields": [],
+   "s": [
+    507,
+    713
+   ]
+  },
+  {
+   "n": "Program Buffer 1 (progbuf1)",
+   "off": "0x21",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    508
+   ]
+  },
+  {
+   "n": "Program Buffer 2 (progbuf2)",
+   "off": "0x22",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    509
+   ]
+  },
+  {
+   "n": "Program Buffer 3 (progbuf3)",
+   "off": "0x23",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    510
+   ]
+  },
+  {
+   "n": "Program Buffer 4 (progbuf4)",
+   "off": "0x24",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    511
+   ]
+  },
+  {
+   "n": "Program Buffer 5 (progbuf5)",
+   "off": "0x25",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    512
+   ]
+  },
+  {
+   "n": "Program Buffer 6 (progbuf6)",
+   "off": "0x26",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    513
+   ]
+  },
+  {
+   "n": "Program Buffer 7 (progbuf7)",
+   "off": "0x27",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    514
+   ]
+  },
+  {
+   "n": "Program Buffer 8 (progbuf8)",
+   "off": "0x28",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    517
+   ]
+  },
+  {
+   "n": "Program Buffer 9 (progbuf9)",
+   "off": "0x29",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    518
+   ]
+  },
+  {
+   "n": "Program Buffer 10 (progbuf10)",
+   "off": "0x2a",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    519
+   ]
+  },
+  {
+   "n": "Program Buffer 11 (progbuf11)",
+   "off": "0x2b",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    520
+   ]
+  },
+  {
+   "n": "Program Buffer 12 (progbuf12)",
+   "off": "0x2c",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    521
+   ]
+  },
+  {
+   "n": "Program Buffer 13 (progbuf13)",
+   "off": "0x2d",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    522
+   ]
+  },
+  {
+   "n": "Program Buffer 14 (progbuf14)",
+   "off": "0x2e",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    523
+   ]
+  },
+  {
+   "n": "Program Buffer 15 (progbuf15)",
+   "off": "0x2f",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    524
+   ]
+  },
+  {
+   "n": "Authentication Data (authdata)",
+   "off": "0x30",
+   "acc": "",
+   "rst": "",
+   "d": "This register serves as a 32-bit serial port to/from the authentication module.",
+   "fields": [],
+   "s": [
+    525,
+    718
+   ]
+  },
+  {
+   "n": "Debug Module Control and Status 2 (dmcs2)",
+   "off": "0x32",
+   "acc": "",
+   "rst": "",
+   "d": "This register contains DM control and status bits that didn’t easily fit in dmcontrol and dmstatus.",
+   "fields": [
+    {
+     "n": "grouptype",
+     "msb": 11,
+     "lsb": 11,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (halt): The remaining fields in this register configure\nhalt groups.\n1 (resume): The remaining fields in this register configure\nresume groups.",
+     "s": [
+      730
+     ]
+    },
+    {
+     "n": "dmexttrigger",
+     "msb": 10,
+     "lsb": 7,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This field contains the currently selected DM external\ntrigger.\nIf a non-existent trigger value is written here, the hardware\nwill change it to a valid one or 0 if no DM external triggers\nexist.",
+     "s": [
+      731
+     ]
+    },
+    {
+     "n": "group",
+     "msb": 6,
+     "lsb": 2,
+     "acc": "WARL",
+     "rst": "preset",
+     "d": "When hgselect is 0, contains the group of the hart\nspecified by hartsel.\nWhen hgselect is 1, contains the group of the DM external\ntrigger selected by dmexttrigger.\nThe value written to this field is ignored unless hgwrite is\nalso written 1.\nGroup numbers are contiguous starting at 0, with the\nhighest number being implementation-dependent, and\npossibly different between different group types.\nDebuggers should read back this field after writing to\nconfirm they are using a hart group that is supported.\nIf groups aren’t implemented, then this entire field is 0.",
+     "s": [
+      732
+     ]
+    },
+    {
+     "n": "hgwrite",
+     "msb": 1,
+     "lsb": 1,
+     "acc": "W1",
+     "rst": "-",
+     "d": "When 1 is written and hgselect is 0, for every selected hart\nthe DM will change its group to the value written to group,\nif the hardware supports that group for that hart.\nImplementations may also change the group of a minimal\nset of unselected harts in the same way, if that is necessary\ndue to a hardware limitation.\nWhen 1 is written and hgselect is 1, the DM will change the\ngroup of the DM external trigger selected by dmexttrigger\nto the value written to group, if the hardware supports that\ngroup for that trigger.\nWriting 0 has no effect.",
+     "s": [
+      735
+     ]
+    },
+    {
+     "n": "hgselect",
+     "msb": 0,
+     "lsb": 0,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (harts): Operate on harts.\n1 (triggers): Operate on DM external triggers.\nIf there are no DM external triggers, this field must be tied\nto 0.",
+     "s": [
+      736
+     ]
+    }
+   ],
+   "s": [
+    526,
+    729,
+    722
+   ]
+  },
+  {
+   "n": "Halt Summary 2 (haltsum2)",
+   "off": "0x34",
+   "acc": "",
+   "rst": "",
+   "d": "Each bit in this read-only register indicates whether any of a group of harts is halted or not.",
+   "fields": [],
+   "s": [
+    527,
+    752
+   ]
+  },
+  {
+   "n": "Halt Summary 3 (haltsum3)",
+   "off": "0x35",
+   "acc": "",
+   "rst": "",
+   "d": "Each bit in this read-only register indicates whether any of a group of harts is halted or not.",
+   "fields": [],
+   "s": [
+    528,
+    759
+   ]
+  },
+  {
+   "n": "System Bus Address 127:96 (sbaddress3)",
+   "off": "0x37",
+   "acc": "",
+   "rst": "",
+   "d": "If sbasize is less than 97, then this register is not present.",
+   "fields": [
+    {
+     "n": "address",
+     "msb": 31,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Accesses bits 127:96 of the physical address in sbaddress\n(if the system address bus is that wide).",
+     "s": [
+      818
+     ]
+    }
+   ],
+   "s": [
+    529,
+    817,
+    814
+   ]
+  },
+  {
+   "n": "System Bus Access Control and Status (sbcs)",
+   "off": "0x38",
+   "acc": "",
+   "rst": "",
+   "d": "31 29 28 23 22 21 20 19 17 16.",
+   "fields": [
+    {
+     "n": "sbversion",
+     "msb": 31,
+     "lsb": 29,
+     "acc": "R",
+     "rst": "1",
+     "d": "0 (legacy): The System Bus interface conforms to mainline\ndrafts of this spec older than 1 January, 2018.\n1 (1.0): The System Bus interface conforms to this version\nof the spec.\nOther values are reserved for future versions.",
+     "s": [
+      773
+     ]
+    },
+    {
+     "n": "sbbusyerror",
+     "msb": 22,
+     "lsb": 22,
+     "acc": "R/W1C",
+     "rst": "0",
+     "d": "Set when the debugger attempts to read data while a read\nis in progress, or when the debugger initiates a new access\nwhile one is already in progress (while sbbusy is set). It\nremains set until it’s explicitly cleared by the debugger.\nWhile this field is set, no more system bus accesses can be\ninitiated by the Debug Module.",
+     "s": [
+      774
+     ]
+    },
+    {
+     "n": "sbbusy",
+     "msb": 21,
+     "lsb": 21,
+     "acc": "R",
+     "rst": "0",
+     "d": "When 1, indicates the system bus manager is busy.\n(Whether the system bus itself is busy is related, but not\nthe same thing.) This bit goes high immediately when a\nread or write is requested for any reason, and does not go\nlow until the access is fully completed.\nWrites to sbcs while sbbusy is high result in undefined\nbehavior. A debugger must not write to sbcs until it reads\nsbbusy as 0.",
+     "s": [
+      775
+     ]
+    },
+    {
+     "n": "sbreadonaddr",
+     "msb": 20,
+     "lsb": 20,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "When 1, every write to sbaddress0 automatically triggers a\nsystem bus read at the new address.",
+     "s": [
+      776
+     ]
+    },
+    {
+     "n": "sbaccess",
+     "msb": 19,
+     "lsb": 17,
+     "acc": "R/W",
+     "rst": "2",
+     "d": "Select the access size to use for system bus accesses.\n0 (8bit): 8-bit\n1 (16bit): 16-bit\n2 (32bit): 32-bit\n3 (64bit): 64-bit\n4 (128bit): 128-bit\nIf sbaccess has an unsupported value when the DM starts a\nbus access, the access is not performed and sberror is set to\n4.",
+     "s": [
+      777
+     ]
+    },
+    {
+     "n": "sbautoincrement",
+     "msb": 16,
+     "lsb": 16,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "When 1, sbaddress is incremented by the access size (in\nbytes) selected in sbaccess after every system bus access.",
+     "s": [
+      778
+     ]
+    },
+    {
+     "n": "sbreadondata",
+     "msb": 15,
+     "lsb": 15,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "When 1, every read from sbdata0 automatically triggers a\nsystem bus read at the (possibly auto-incremented)\naddress.",
+     "s": [
+      779
+     ]
+    },
+    {
+     "n": "sberror",
+     "msb": 14,
+     "lsb": 12,
+     "acc": "R/W1C",
+     "rst": "0",
+     "d": "When the Debug Module’s system bus manager\nencounters an error, this field gets set. The bits in this field\nremain set until they are cleared by writing 1 to them.\nWhile this field is non-zero, no more system bus accesses\ncan be initiated by the Debug Module.\nAn implementation may report ``Other'' (7) for any error\ncondition.\n0 (none): There was no bus error.\n1 (timeout): There was a timeout.\n2 (address): A bad address was accessed.\n3 (alignment): There was an alignment error.\n4 (size): An access of unsupported size was requested.\n7 (other): Other.",
+     "s": [
+      782
+     ]
+    },
+    {
+     "n": "sbasize",
+     "msb": 11,
+     "lsb": 5,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Width of system bus addresses in bits. (0 indicates there is\nno bus access support.)",
+     "s": [
+      783
+     ]
+    },
+    {
+     "n": "sbaccess128",
+     "msb": 4,
+     "lsb": 4,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "1 when 128-bit system bus accesses are supported.",
+     "s": [
+      784
+     ]
+    },
+    {
+     "n": "sbaccess64",
+     "msb": 3,
+     "lsb": 3,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "1 when 64-bit system bus accesses are supported.",
+     "s": [
+      785
+     ]
+    },
+    {
+     "n": "sbaccess32",
+     "msb": 2,
+     "lsb": 2,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "1 when 32-bit system bus accesses are supported.",
+     "s": [
+      786
+     ]
+    },
+    {
+     "n": "sbaccess16",
+     "msb": 1,
+     "lsb": 1,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "1 when 16-bit system bus accesses are supported.",
+     "s": [
+      787
+     ]
+    },
+    {
+     "n": "sbaccess8",
+     "msb": 0,
+     "lsb": 0,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "1 when 8-bit system bus accesses are supported.",
+     "s": [
+      788
+     ]
+    }
+   ],
+   "s": [
+    530,
+    772,
+    766
+   ]
+  },
+  {
+   "n": "System Bus Address 31:0 (sbaddress0)",
+   "off": "0x39",
+   "acc": "",
+   "rst": "",
+   "d": "If sbasize is 0, then this register is not present.",
+   "fields": [
+    {
+     "n": "address",
+     "msb": 31,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Accesses bits 31:0 of the physical address in sbaddress.",
+     "s": [
+      800
+     ]
+    }
+   ],
+   "s": [
+    531,
+    799,
+    790
+   ]
+  },
+  {
+   "n": "System Bus Address 63:32 (sbaddress1)",
+   "off": "0x3a",
+   "acc": "",
+   "rst": "",
+   "d": "If sbasize is less than 33, then this register is not present.",
+   "fields": [
+    {
+     "n": "address",
+     "msb": 31,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Accesses bits 63:32 of the physical address in sbaddress\n(if the system address bus is that wide).",
+     "s": [
+      806
+     ]
+    }
+   ],
+   "s": [
+    532,
+    805,
+    802
+   ]
+  },
+  {
+   "n": "System Bus Address 95:64 (sbaddress2)",
+   "off": "0x3b",
+   "acc": "",
+   "rst": "",
+   "d": "If sbasize is less than 65, then this register is not present.",
+   "fields": [
+    {
+     "n": "address",
+     "msb": 31,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Accesses bits 95:64 of the physical address in sbaddress\n(if the system address bus is that wide).",
+     "s": [
+      812
+     ]
+    }
+   ],
+   "s": [
+    533,
+    811,
+    808
+   ]
+  },
+  {
+   "n": "System Bus Data 31:0 (sbdata0)",
+   "off": "0x3c",
+   "acc": "",
+   "rst": "",
+   "d": "If all of the sbaccess bits in sbcs are 0, then this register is not present.",
+   "fields": [
+    {
+     "n": "data",
+     "msb": 31,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Accesses bits 31:0 of sbdata.",
+     "s": [
+      840
+     ]
+    }
+   ],
+   "s": [
+    534,
+    839,
+    821
+   ]
+  },
+  {
+   "n": "System Bus Data 63:32 (sbdata1)",
+   "off": "0x3d",
+   "acc": "",
+   "rst": "",
+   "d": "If sbaccess64 and sbaccess128 are 0, then this register is not present.",
+   "fields": [
+    {
+     "n": "data",
+     "msb": 31,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Accesses bits 63:32 of sbdata (if the system bus is that\nwide).",
+     "s": [
+      847
+     ]
+    }
+   ],
+   "s": [
+    535,
+    846,
+    842
+   ]
+  },
+  {
+   "n": "System Bus Data 95:64 (sbdata2)",
+   "off": "0x3e",
+   "acc": "",
+   "rst": "",
+   "d": "This register only exists if sbaccess128 is 1.",
+   "fields": [
+    {
+     "n": "data",
+     "msb": 31,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Accesses bits 95:64 of sbdata (if the system bus is that\nwide).",
+     "s": [
+      853
+     ]
+    }
+   ],
+   "s": [
+    536,
+    852,
+    849
+   ]
+  },
+  {
+   "n": "System Bus Data 127:96 (sbdata3)",
+   "off": "0x3f",
+   "acc": "",
+   "rst": "",
+   "d": "This register only exists if sbaccess128 is 1.",
+   "fields": [
+    {
+     "n": "data",
+     "msb": 31,
+     "lsb": 0,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Accesses bits 127:96 of sbdata (if the system bus is that\nwide).",
+     "s": [
+      859
+     ]
+    }
+   ],
+   "s": [
+    537,
+    858,
+    855
+   ]
+  },
+  {
+   "n": "Halt Summary 0 (haltsum0)",
+   "off": "0x40",
+   "acc": "",
+   "rst": "",
+   "d": "Each bit in this read-only register indicates whether one specific hart is halted or not.",
+   "fields": [],
+   "s": [
+    538,
+    738
+   ]
+  },
+  {
+   "n": "Custom Features 0 (custom0)",
+   "off": "0x70",
+   "acc": "",
+   "rst": "",
+   "d": "The optional custom0 through custom15 registers may be used for non-standard features.",
+   "fields": [],
+   "s": [
+    539,
+    863
+   ]
+  },
+  {
+   "n": "Custom Features 1 (custom1)",
+   "off": "0x71",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    540
+   ]
+  },
+  {
+   "n": "Custom Features 2 (custom2)",
+   "off": "0x72",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    541
+   ]
+  },
+  {
+   "n": "Custom Features 3 (custom3)",
+   "off": "0x73",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    542
+   ]
+  },
+  {
+   "n": "Custom Features 4 (custom4)",
+   "off": "0x74",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    543
+   ]
+  },
+  {
+   "n": "Custom Features 5 (custom5)",
+   "off": "0x75",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    544
+   ]
+  },
+  {
+   "n": "Custom Features 6 (custom6)",
+   "off": "0x76",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    545
+   ]
+  },
+  {
+   "n": "Custom Features 7 (custom7)",
+   "off": "0x77",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    546
+   ]
+  },
+  {
+   "n": "Custom Features 8 (custom8)",
+   "off": "0x78",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    547
+   ]
+  },
+  {
+   "n": "Custom Features 9 (custom9)",
+   "off": "0x79",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    548
+   ]
+  },
+  {
+   "n": "Custom Features 10 (custom10)",
+   "off": "0x7a",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    549
+   ]
+  },
+  {
+   "n": "Custom Features 11 (custom11)",
+   "off": "0x7b",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    550
+   ]
+  },
+  {
+   "n": "Custom Features 12 (custom12)",
+   "off": "0x7c",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    551
+   ]
+  },
+  {
+   "n": "Custom Features 13 (custom13)",
+   "off": "0x7d",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    554
+   ]
+  },
+  {
+   "n": "Custom Features 14 (custom14)",
+   "off": "0x7e",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    555
+   ]
+  },
+  {
+   "n": "Custom Features 15 (custom15)",
+   "off": "0x7f",
+   "acc": "",
+   "rst": "",
+   "d": "",
+   "fields": [],
+   "s": [
+    556
+   ]
+  },
+  {
+   "n": "Debug Control and Status (dcsr)",
+   "off": "0x7b0",
+   "acc": "",
+   "rst": "",
+   "d": "Upon entry into Debug Mode, v and prv are updated with the privilege level the hart was previously in, and cause is updated with the reason for Debug Mode entry.",
+   "fields": [
+    {
+     "n": "debugver",
+     "msb": 31,
+     "lsb": 28,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "0 (none): There is no debug support.\n4 (1.0): Debug support exists as it is described in this\ndocument.\n15 (custom): There is debug support, but it does not\nconform to any available version of this spec.",
+     "s": [
+      970
+     ]
+    },
+    {
+     "n": "extcause",
+     "msb": 26,
+     "lsb": 24,
+     "acc": "R",
+     "rst": "0",
+     "d": "When cause is 7, this optional field contains the value of a\nmore specific halt reason than \"other.\" Otherwise it\ncontains 0.\n0 (critical error): The hart entered a critical error state, as\ndefined in the Smdbltrp extension.\nAll other values are reserved for future versions of this\nspec, or for use by other RISC-V extensions.",
+     "s": [
+      973
+     ]
+    },
+    {
+     "n": "cetrig",
+     "msb": 19,
+     "lsb": 19,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This bit is part of Smdbltrp and only exists when that\nextension is implemented.\n0 (disabled): A hart in a critical error state does not enter\nDebug Mode but instead asserts the critical-error signal to\nthe platform.\n1 (enabled): A hart in a critical error state enters Debug\nMode instead of asserting the critical-error signal to the\nplatform. Upon such entry into Debug Mode, the cause\nfield is set to 7, and the extcause field is set to 0, indicating\na critical error triggered the Debug Mode entry. This cause\nhas the highest priority among all reasons for entering\nDebug Mode. Resuming from Debug Mode following an\nentry from the critical error state returns the hart to the\ncritical error state.\nWhen cetrig is 1, resuming from Debug\nMode following an entry due to a critical\nerror will result in an immediate re-entry\ninto Debug Mode due to the critical error.\n\nThe debugger may resume with cetrig set to\n0 to allow the platform defined actions on\ncritical-error signal to occur. Other possible\nactions include initiating a hart or platform\nreset using the Debug Module reset control.",
+     "s": [
+      974
+     ]
+    },
+    {
+     "n": "pelp",
+     "msb": 18,
+     "lsb": 18,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This bit is part of Zicfilp and only exists when that\nextension is implemented.\n0 (NO_LP_EXPECTED): No landing pad instruction\nexpected.\n1 (LP_EXPECTED): A landing pad instruction is expected.",
+     "s": [
+      975
+     ]
+    },
+    {
+     "n": "ebreakvs",
+     "msb": 17,
+     "lsb": 17,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (exception): ebreak instructions in VS-mode behave as\ndescribed in the Privileged Spec.\n1 (debug mode): ebreak instructions in VS-mode enter\nDebug Mode.\nThis bit is hardwired to 0 if the hart does not support\nvirtualization mode.",
+     "s": [
+      976
+     ]
+    },
+    {
+     "n": "ebreakvu",
+     "msb": 16,
+     "lsb": 16,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (exception): ebreak instructions in VU-mode behave as\ndescribed in the Privileged Spec.\n1 (debug mode): ebreak instructions in VU-mode enter\nDebug Mode.\nThis bit is hardwired to 0 if the hart does not support\nvirtualization mode.",
+     "s": [
+      979
+     ]
+    },
+    {
+     "n": "ebreakm",
+     "msb": 15,
+     "lsb": 15,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "0 (exception): ebreak instructions in M-mode behave as\ndescribed in the Privileged Spec.\n1 (debug mode): ebreak instructions in M-mode enter\nDebug Mode.",
+     "s": [
+      980
+     ]
+    },
+    {
+     "n": "ebreaks",
+     "msb": 13,
+     "lsb": 13,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (exception): ebreak instructions in S-mode behave as\ndescribed in the Privileged Spec.\n1 (debug mode): ebreak instructions in S-mode enter\nDebug Mode.\nThis bit is hardwired to 0 if the hart does not support S-\nmode.",
+     "s": [
+      981
+     ]
+    },
+    {
+     "n": "ebreaku",
+     "msb": 12,
+     "lsb": 12,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (exception): ebreak instructions in U-mode behave as\ndescribed in the Privileged Spec.\n1 (debug mode): ebreak instructions in U-mode enter\nDebug Mode.\nThis bit is hardwired to 0 if the hart does not support U-\nmode.",
+     "s": [
+      982
+     ]
+    },
+    {
+     "n": "stepie",
+     "msb": 11,
+     "lsb": 11,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (interrupts disabled): Interrupts (including NMI) are\ndisabled during single stepping with step set. This value\nshould be supported.\n1 (interrupts enabled): Interrupts (including NMI) are\nenabled during single stepping with step set.\nImplementations may hard wire this bit to 0. In that case\ninterrupt behavior can be emulated by the debugger.\nThe debugger must not change the value of this bit while\nthe hart is running.",
+     "s": [
+      983
+     ]
+    },
+    {
+     "n": "stopcount",
+     "msb": 10,
+     "lsb": 10,
+     "acc": "WARL",
+     "rst": "Preset",
+     "d": "0 (normal): Increment counters as usual.\n1 (freeze): Don’t increment any hart-local counters while in\nDebug Mode or on ebreak instructions that cause entry\ninto Debug Mode. These counters include the instret\nCSR. On single-hart cores cycle should be stopped, but on\nmulti-hart cores it must keep incrementing.\nAn implementation may hardwire this bit to 0 or 1.",
+     "s": [
+      984
+     ]
+    },
+    {
+     "n": "stoptime",
+     "msb": 9,
+     "lsb": 9,
+     "acc": "WARL",
+     "rst": "Preset",
+     "d": "0 (normal): time continues to reflect mtime.\n1 (freeze): time is frozen at the time that Debug Mode was\nentered. When leaving Debug Mode, time will reflect the\nlatest value of mtime again.\nWhile all harts have stoptime=1 and are in Debug Mode,\nmtime is allowed to stop incrementing.\nAn implementation may hardwire this bit to 0 or 1.",
+     "s": [
+      987
+     ]
+    },
+    {
+     "n": "cause",
+     "msb": 8,
+     "lsb": 6,
+     "acc": "R",
+     "rst": "0",
+     "d": "Explains why Debug Mode was entered.\nWhen there are multiple reasons to enter Debug Mode in a\nsingle cycle, hardware should set cause to the cause with\nthe highest priority. See Table 8 for priorities.\n1 (ebreak): An ebreak instruction was executed.\n2 (trigger): A Trigger Module trigger fired with action=1.\n3 (haltreq): The debugger requested entry to Debug Mode\nusing haltreq.\n4 (step): The hart single stepped because step was set.\n5 (resethaltreq): The hart halted directly out of reset due to\nresethaltreq It is also acceptable to report 3 when this\nhappens.\n6 (group): The hart halted because it’s part of a halt group.\nHarts may report 3 for this cause instead.\n7 (other): The hart halted for a reason other than the ones\nmentioned above. extcause may contain a more specific\nreason.",
+     "s": [
+      988
+     ]
+    },
+    {
+     "n": "v",
+     "msb": 5,
+     "lsb": 5,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "Extends the prv field with the virtualization mode the hart\nwas operating in when Debug Mode was entered. The\nencoding is described in Table 11. A debugger can change\nthis value to change the hart’s virtualization mode when\nexiting Debug Mode. This bit is hardwired to 0 on harts\nthat do not support virtualization mode.",
+     "s": [
+      989
+     ]
+    },
+    {
+     "n": "mprven",
+     "msb": 4,
+     "lsb": 4,
+     "acc": "WARL",
+     "rst": "Preset",
+     "d": "0 (disabled): mprv in mstatus is ignored in Debug Mode.\n1 (enabled): mprv in mstatus takes effect in Debug Mode.\nImplementing this bit is optional. It may be tied to either 0\nor 1.",
+     "s": [
+      990
+     ]
+    },
+    {
+     "n": "nmip",
+     "msb": 3,
+     "lsb": 3,
+     "acc": "R",
+     "rst": "0",
+     "d": "When set, there is a Non-Maskable-Interrupt (NMI)\npending for the hart.\nSince an NMI can indicate a hardware error condition,\nreliable debugging may no longer be possible once this bit\nbecomes set. This is implementation-dependent.",
+     "s": [
+      993
+     ]
+    },
+    {
+     "n": "step",
+     "msb": 2,
+     "lsb": 2,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "When set and not in Debug Mode, the hart will only\nexecute a single instruction and then enter Debug Mode.\nSee Section 4.5.1 for details.\nThe debugger must not change the value of this bit while\nthe hart is running.",
+     "s": [
+      994
+     ]
+    },
+    {
+     "n": "prv",
+     "msb": 1,
+     "lsb": 0,
+     "acc": "WARL",
+     "rst": "3",
+     "d": "Contains the privilege mode the hart was operating in\nwhen Debug Mode was entered. The encoding is described\nin Table 11. A debugger can change this value to change the\nhart’s privilege mode when exiting Debug Mode.\nNot all privilege modes are supported on all harts. If the\nencoding written is not supported or the debugger is not\nallowed to change to it, the hart may change to any\nsupported privilege mode.",
+     "s": [
+      995
+     ]
+    }
+   ],
+   "s": [
+    942,
+    969,
+    947
+   ]
+  },
+  {
+   "n": "Debug PC (dpc)",
+   "off": "0x7b1",
+   "acc": "",
+   "rst": "",
+   "d": "Upon entry to debug mode, dpc is updated with the virtual address of the next instruction to be executed.",
+   "fields": [],
+   "s": [
+    943,
+    997
+   ]
+  },
+  {
+   "n": "Debug Scratch Register 0 (dscratch0)",
+   "off": "0x7b2",
+   "acc": "",
+   "rst": "",
+   "d": "Optional scratch register that can be used by implementations that need it.",
+   "fields": [],
+   "s": [
+    944,
+    1013
+   ]
+  },
+  {
+   "n": "Debug Scratch Register 1 (dscratch1)",
+   "off": "0x7b3",
+   "acc": "",
+   "rst": "",
+   "d": "Optional scratch register that can be used by implementations that need it.",
+   "fields": [],
+   "s": [
+    945,
+    1017
+   ]
+  },
+  {
+   "n": "Supervisor Context (scontext)",
+   "off": "0x5a8",
+   "acc": "",
+   "rst": "",
+   "d": "This optional register is only accessible in S/HS-mode, VS-mode, M-mode and Debug Mode.",
+   "fields": [
+    {
+     "n": "data",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "Supervisor mode software can write a context number to\nthis register, which can be used to set triggers that only fire\nin that specific context.\nAn implementation may tie any number of high bits in\nthis field to 0. It’s recommended to implement 16 bits on\nRV32 and 32 bits on RV64.",
+     "s": [
+      1261
+     ]
+    }
+   ],
+   "s": [
+    1173,
+    1260,
+    1253
+   ]
+  },
+  {
+   "n": "Hypervisor Context (hcontext)",
+   "off": "0x6a8",
+   "acc": "",
+   "rst": "",
+   "d": "This optional register may be implemented only if the H extension is implemented.",
+   "fields": [],
+   "s": [
+    1174,
+    1249
+   ]
+  },
+  {
+   "n": "Trigger Select (tselect)",
+   "off": "0x7a0",
+   "acc": "",
+   "rst": "",
+   "d": "This register determines which trigger is accessible through the other Trigger Module registers.",
+   "fields": [],
+   "s": [
+    1175,
+    1194
+   ]
+  },
+  {
+   "n": "Trigger Data 1 (tdata1)",
+   "off": "0x7a1",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "type",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "Preset",
+     "d": "0 (none): There is no trigger at this tselect.\n1 (legacy): The trigger is a legacy SiFive address match\ntrigger. These should not be implemented and aren’t\nfurther documented here.\n2 (mcontrol): The trigger is an address/data match trigger.\nThe remaining bits in this register act as described in\nmcontrol.\n3 (icount): The trigger is an instruction count trigger. The\nremaining bits in this register act as described in icount.\n4 (itrigger): The trigger is an interrupt trigger. The\nremaining bits in this register act as described in itrigger.\n5 (etrigger): The trigger is an exception trigger. The\nremaining bits in this register act as described in etrigger.\n6 (mcontrol6): The trigger is an address/data match\ntrigger. The remaining bits in this register act as described\nin mcontrol6. This is similar to a type 2 trigger, but\nprovides additional functionality and should be used\ninstead of type 2 in newer implementations.\n7 (tmexttrigger): The trigger is a trigger source external to\nthe TM. The remaining bits in this register act as described\nin tmexttrigger.\n12—14 (custom): These trigger types are available for non-\nstandard use.\n15 (disabled): This trigger is disabled. In this state, tdata2\nand tdata3 can be written with any value that is supported\nfor any of the types this trigger implements. The\nremaining bits in this register, except for dmode, are\nignored.\nOther values are reserved for future use.",
+     "s": [
+      1209
+     ]
+    },
+    {
+     "n": "dmode",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "If type is 0, then this bit is hard-wired to 0.\n0 (both): Both Debug and M-mode can write the tdata\nregisters at the selected tselect.\n1 (dmode): Only Debug Mode can write the tdata registers\nat the selected tselect. Writes from other modes are\nignored.\nThis bit is only writable from Debug Mode. In ordinary\nuse, external debuggers will always set this bit when\nconfiguring a trigger. When clearing this bit, debuggers\nshould also set the action field (whose location depends on\ntype) to something other than 1.",
+     "s": [
+      1212
+     ]
+    },
+    {
+     "n": "data",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "Preset",
+     "d": "If type is 0, then this field is hard-wired to 0.\nTrigger-specific data.",
+     "s": [
+      1213
+     ]
+    }
+   ],
+   "s": [
+    1178,
+    1208,
+    1200
+   ]
+  },
+  {
+   "n": "Match Control (mcontrol)",
+   "off": "0x7a1",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "maskmax",
+     "msb": null,
+     "lsb": null,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Specifies the largest naturally aligned powers-of-two\n(NAPOT) range supported by the hardware when match is\n1. The value is the logarithm base 2 of the number of bytes\nin that range. A value of 0 indicates match 1 is not\nsupported. A value of 63 corresponds to the maximum\nNAPOT range, which is 263 bytes in size.",
+     "s": [
+      1289
+     ]
+    },
+    {
+     "n": "sizehi",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This field only exists when XLEN is at least 64. It contains\nthe 2 high bits of the access size. The low bits come from\nsizelo. See sizelo for how this is used.",
+     "s": [
+      1290
+     ]
+    },
+    {
+     "n": "hit",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "If this bit is implemented then it must become set when\nthis trigger fires and may become set when this trigger\nmatches. The trigger’s user can set or clear it at any time. It\nis used to determine which trigger(s) matched. If the bit is\nnot implemented, it is always 0 and writing it has no\neffect.",
+     "s": [
+      1293
+     ]
+    },
+    {
+     "n": "select",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This bit determines the contents of the XLEN-bit compare\nvalues.\n0 (address): There is at least one compare value and it\ncontains the lowest virtual address of the access. It is\nrecommended that there are additional compare values\nfor the other accessed virtual addresses. (E.g. on a 32-bit\nread from 0x4000, the lowest address is 0x4000 and the\nother addresses are 0x4001, 0x4002, and 0x4003.)\n1 (data): There is exactly one compare value and it contains\nthe data value loaded or stored, or the instruction\nexecuted. Any bits beyond the size of the data access will\ncontain 0.",
+     "s": [
+      1294
+     ]
+    },
+    {
+     "n": "timing",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (before): The action for this trigger will be taken just\nbefore the instruction that triggered it is retired, but after\nall preceding instructions are retired. xepc or dpc\n(depending on action) must be set to the virtual address of\nthe instruction that matched.\nIf this is combined with load and select=1 then a memory\naccess will be performed (including any side effects of\nperforming such an access) even though the load will not\nupdate its destination register. Debuggers should consider\nthis when setting such breakpoints on, for example,\nmemory-mapped I/O addresses.\nIf an instruction matches this trigger and the instruction\nperforms multiple memory accesses, it is UNSPECIFIED\nwhich memory accesses have completed before the trigger\nfires.\n1 (after): The action for this trigger will be taken after the\ninstruction that triggered it is retired. It should be taken\nbefore the next instruction is retired, but it is better to\nimplement triggers imprecisely than to not implement\nthem at all. xepc or dpc (depending on action) must be set\nto the virtual address of the next instruction that must be\nexecuted to preserve the program flow.\nMost hardware will only implement one timing or the\nother, possibly dependent on select, execute, load, and\nstore. This bit primarily exists for the hardware to\ncommunicate to the debugger what will happen. Hardware\nmay implement the bit fully writable, in which case the\ndebugger has a little more control.\nData load triggers with timing of 0 will result in the same\nload happening again when the debugger lets the hart run.\nFor data load triggers, debuggers must first attempt to set\nthe breakpoint with timing of 1.\nIf a trigger with timing of 0 matches, it is implementation-\ndependent whether that prevents a trigger with timing of 1\nmatching as well.",
+     "s": [
+      1297
+     ]
+    },
+    {
+     "n": "sizelo",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This field contains the 2 low bits of the access size. The\nhigh bits come from sizehi. The combined value is\ninterpreted as follows:\n0 (any): The trigger will attempt to match against an\naccess of any size. The behavior is only well-defined if\nselect=0, or if the access size is XLEN.\n1 (8bit): The trigger will only match against 8-bit memory\naccesses.\n2 (16bit): The trigger will only match against 16-bit\nmemory accesses or execution of 16-bit instructions.\n3 (32bit): The trigger will only match against 32-bit\nmemory accesses or execution of 32-bit instructions.\n4 (48bit): The trigger will only match against execution of\n48-bit instructions.\n5 (64bit): The trigger will only match against 64-bit\nmemory accesses or execution of 64-bit instructions.\n6 (80bit): The trigger will only match against execution of\n80-bit instructions.\n7 (96bit): The trigger will only match against execution of\n96-bit instructions.\n8 (112bit): The trigger will only match against execution of\n112-bit instructions.\n9 (128bit): The trigger will only match against 128-bit\nmemory accesses or execution of 128-bit instructions.\nAn implementation must support the value of 0, but all\nother values are optional. When an implementation\nsupports address triggers (select=0), it is recommended\nthat those triggers support every access size that the hart\nsupports, as well as for every instruction size that the hart\nsupports.\nImplementations such as RV32D or RV64V are able to\nperform loads and stores that are wider than XLEN.\nCustom extensions may also support instructions that are\nwider than XLEN. Because tdata2 is of size XLEN, there is\na known limitation that data value triggers (select=1) can\nonly be supported for access sizes up to XLEN bits. When\nan implementation supports data value triggers (select=1),\nit is recommended that those triggers support every access\nsize up to XLEN that the hart supports, as well as for every\ninstruction length up to XLEN that the hart supports.",
+     "s": [
+      1300
+     ]
+    },
+    {
+     "n": "action",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The action to take when the trigger fires. The values are\nexplained in Table 12.",
+     "s": [
+      1303
+     ]
+    },
+    {
+     "n": "chain",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (disabled): When this trigger matches, the configured\naction is taken.\n1 (enabled): While this trigger does not match, it prevents\nthe trigger with the next index from matching.\nA trigger chain starts on the first trigger with chain=1 after\na trigger with chain=0, or simply on the first trigger if that\nhas chain=1. It ends on the first trigger after that which\nhas chain=0. This final trigger is part of the chain. The\naction on all but the final trigger is ignored. The action on\nthat final trigger will be taken if and only if all the triggers\nin the chain match at the same time.\nDebuggers should not terminate a chain with a trigger\nwith a different type. It is undefined when exactly such a\nchain fires.\nBecause chain affects the next trigger, hardware must zero\nit in writes to mcontrol that set dmode to 0 if the next\ntrigger has dmode of 1. In addition hardware should ignore\nwrites to mcontrol that set dmode to 1 if the previous\ntrigger has both dmode of 0 and chain of 1. Debuggers\nmust avoid the latter case by checking chain on the\nprevious trigger if they’re writing mcontrol.\nImplementations that wish to limit the maximum length\nof a trigger chain (eg. to meet timing requirements) may\ndo so by zeroing chain in writes to mcontrol that would\nmake the chain too long.",
+     "s": [
+      1304
+     ]
+    },
+    {
+     "n": "match",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (equal): Matches when any compare value equals tdata2.\n1 (napot): Matches when the top M bits of any compare\nvalue match the top M bits of tdata2. M is XLEN-1 minus the\nindex of the least-significant bit containing 0 in tdata2.\nDebuggers should only write values to tdata2 such that M +\nmaskmax ≥ XLEN and M > 0, otherwise it’s undefined on\nwhat conditions the trigger will match.\n2 (ge): Matches when any compare value is greater than\n(unsigned) or equal to tdata2.\n3 (lt): Matches when any compare value is less than\n(unsigned) tdata2.\n4 (mask low): Matches when of any compare\nvalue equals of tdata2 after of\nthe compare value is ANDed with XLEN-1: of tdata2.\n5 (mask high): Matches when XLEN-1: of any\ncompare value equals of tdata2 after XLEN-1\n: of the compare value is ANDed with XLEN-1\n: of tdata2.\n8 (not equal): Matches when match=0 would not match.\n9 (not napot): Matches when match=1 would not match.\n12 (not mask low): Matches when match=4 would not\nmatch.\n13 (not mask high): Matches when match=5 would not\nmatch.\nOther values are reserved for future use.\nAll comparisons only look at the lower XLEN (in the\ncurrent mode) bits of the compare values and of tdata2.\nWhen select=1 and access size is N, this is further reduced,\nand comparisons only look at the lower N bits of the\ncompare values and of tdata2.",
+     "s": [
+      1307
+     ]
+    },
+    {
+     "n": "m",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in M-mode.",
+     "s": [
+      1308
+     ]
+    },
+    {
+     "n": "s",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in S/HS-mode. This bit is\nhard-wired to 0 if the hart does not support S-mode.",
+     "s": [
+      1309
+     ]
+    },
+    {
+     "n": "u",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in U-mode. This bit is hard-\nwired to 0 if the hart does not support U-mode.",
+     "s": [
+      1310
+     ]
+    },
+    {
+     "n": "execute",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, the trigger fires on the virtual address or opcode\nof an instruction that is executed.",
+     "s": [
+      1313
+     ]
+    },
+    {
+     "n": "store",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, the trigger fires on the virtual address or data of\nany store.",
+     "s": [
+      1314
+     ]
+    },
+    {
+     "n": "load",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, the trigger fires on the virtual address or data of\nany load.",
+     "s": [
+      1315
+     ]
+    }
+   ],
+   "s": [
+    1179,
+    1288,
+    1274
+   ]
+  },
+  {
+   "n": "Match Control Type 6 (mcontrol6)",
+   "off": "0x7a1",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "uncertain",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "If implemented, the TM updates this field every time the\ntrigger fires.\n0 (certain): The trigger that fired satisfied the configured\nconditions, or this bit is not implemented.\n1 (uncertain): The trigger that fired might not have\nperfectly satisfied the configured conditions. Due to the\nimplementation the hardware cannot be certain.",
+     "s": [
+      1354
+     ]
+    },
+    {
+     "n": "vs",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in VS-mode. This bit is hard-\nwired to 0 if the hart does not support virtualization mode.",
+     "s": [
+      1355
+     ]
+    },
+    {
+     "n": "vu",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in VU-mode. This bit is hard-\nwired to 0 if the hart does not support virtualization mode.",
+     "s": [
+      1356
+     ]
+    },
+    {
+     "n": "hit0",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "If they are implemented, hit1 (MSB) and hit0 (LSB)\ncombine into a single 2-bit field. The TM updates this field\nwhen the trigger fires. After the debugger has seen the\nupdate, it will normally write 0 to this field to so it can see\nfuture changes.\nIf either of the bits is not implemented, the\nunimplemented bits will be read-only 0.\n0 (false): The trigger did not fire.\n1 (before): The trigger fired before the instruction that\nmatched it was retired, but after all preceding instructions\nare retired. This explicitly allows for instructions to be\npartially executed, as described in Section 5.6.\nxepc or dpc (depending on action) must be set to the\nvirtual address of the instruction that matched.\n2 (after): The trigger fired after the instruction that\ntriggered and at least one additional instruction were\nretired. xepc or dpc (depending on action) must be set to\nthe virtual address of the next instruction that must be\nexecuted to preserve the program flow.\n3 (immediately after): The trigger fired just after the\ninstruction that triggered it was retired, but before any\nsubsequent instructions were executed. xepc or dpc\n(depending on action) must be set to the virtual address of\nthe next instruction that must be executed to preserve the\nprogram flow.\nIf the instruction performed multiple memory accesses, all\nof them have been completed.",
+     "s": [
+      1359
+     ]
+    },
+    {
+     "n": "select",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This bit determines the contents of the XLEN-bit compare\nvalues.\n0 (address): There is at least one compare value and it\ncontains the lowest virtual address of the access. In\naddition, it is recommended that there are additional\ncompare values for the other accessed virtual addresses\nmatch. (E.g. on a 32-bit read from 0x4000, the lowest\naddress is 0x4000 and the other addresses are 0x4001,\n0x4002, and 0x4003.)\n1 (data): There is exactly one compare value and it contains\nthe data value loaded or stored, or the instruction\nexecuted. Any bits beyond the size of the data access will\ncontain 0.",
+     "s": [
+      1360
+     ]
+    },
+    {
+     "n": "size",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (any): The trigger will attempt to match against an\naccess of any size. The behavior is only well-defined if\nselect=0, or if the access size is XLEN.\n1 (8bit): The trigger will only match against 8-bit memory\naccesses.\n2 (16bit): The trigger will only match against 16-bit\nmemory accesses or execution of 16-bit instructions.\n3 (32bit): The trigger will only match against 32-bit\nmemory accesses or execution of 32-bit instructions.\n4 (48bit): The trigger will only match against execution of\n48-bit instructions.\n5 (64bit): The trigger will only match against 64-bit\nmemory accesses or execution of 64-bit instructions.\n6 (128bit): The trigger will only match against 128-bit\nmemory accesses or execution of 128-bit instructions.\nAn implementation must support the value of 0, but all\nother values are optional. When an implementation\nsupports address triggers (select=0), it is recommended\nthat those triggers support every access size that the hart\nsupports, as well as for every instruction size that the hart\nsupports.\nImplementations such as RV32D or RV64V are able to\nperform loads and stores that are wider than XLEN.\nCustom extensions may also support instructions that are\nwider than XLEN. Because tdata2 is of size XLEN, there is\na known limitation that data value triggers (select=1) can\nonly be supported for access sizes up to XLEN bits. When\nan implementation supports data value triggers (select=1),\nit is recommended that those triggers support every access\nsize up to XLEN that the hart supports, as well as for every\ninstruction length up to XLEN that the hart supports.",
+     "s": [
+      1363
+     ]
+    },
+    {
+     "n": "action",
+     "msb": 15,
+     "lsb": 12,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The action to take when the trigger fires. The values are\nexplained in Table 12.",
+     "s": [
+      1364
+     ]
+    },
+    {
+     "n": "chain",
+     "msb": 11,
+     "lsb": 11,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (disabled): When this trigger matches, the configured\naction is taken.\n1 (enabled): While this trigger does not match, it prevents\nthe trigger with the next index from matching.\nA trigger chain starts on the first trigger with chain=1 after\na trigger with chain=0, or simply on the first trigger if that\nhas chain=1. It ends on the first trigger after that which\nhas chain=0. This final trigger is part of the chain. The\naction on all but the final trigger is ignored. The action on\nthat final trigger will be taken if and only if all the triggers\nin the chain match at the same time.\nDebuggers should not terminate a chain with a trigger\nwith a different type. It is undefined when exactly such a\nchain fires.\nBecause chain affects the next trigger, hardware must zero\nit in writes to mcontrol6 that set dmode to 0 if the next\ntrigger has dmode of 1. In addition hardware should ignore\nwrites to mcontrol6 that set dmode to 1 if the previous\ntrigger has both dmode of 0 and chain of 1. Debuggers\nmust avoid the latter case by checking chain on the\nprevious trigger if they’re writing mcontrol6.\nImplementations that wish to limit the maximum length\nof a trigger chain (eg. to meet timing requirements) may\ndo so by zeroing chain in writes to mcontrol6 that would\nmake the chain too long.",
+     "s": [
+      1367
+     ]
+    },
+    {
+     "n": "match",
+     "msb": 10,
+     "lsb": 7,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (equal): Matches when any compare value equals tdata2.\n1 (napot): Matches when the top M bits of any compare\nvalue match the top M bits of tdata2. M is XLEN-1 minus the\nindex of the least-significant bit containing 0 in tdata2.\ntdata2 is WARL and if bits maskmax6-1:0 are written with\nall ones then bit maskmax6-1 will be set to 0 while the\nvalues of bits maskmax6-2:0 are UNSPECIFIED. Legal\nvalues for tdata2 require M + maskmax6 ≥ XLEN and M > 0.\nSee above for how to determine maskmax6.\n2 (ge): Matches when any compare value is greater than\n(unsigned) or equal to tdata2.\n3 (lt): Matches when any compare value is less than\n(unsigned) tdata2.\n4 (mask low): Matches when of any compare\nvalue equals of tdata2 after of\nthe compare value is ANDed with XLEN-1: of tdata2.\n5 (mask high): Matches when XLEN-1: of any\ncompare value equals of tdata2 after XLEN-1\n: of the compare value is ANDed with XLEN-1\n: of tdata2.\n8 (not equal): Matches when match =0 would not match.\n9 (not napot): Matches when match =1 would not match.\n12 (not mask low): Matches when match =4 would not\nmatch.\n13 (not mask high): Matches when match =5 would not\nmatch.\nOther values are reserved for future use.\nAll comparisons only look at the lower XLEN (in the\ncurrent mode) bits of the compare values and of tdata2.\nWhen select=1 and access size is N, this is further reduced,\nand comparisons only look at the lower N bits of the\ncompare values and of tdata2.",
+     "s": [
+      1370
+     ]
+    },
+    {
+     "n": "m",
+     "msb": 6,
+     "lsb": 6,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in M-mode.",
+     "s": [
+      1371
+     ]
+    },
+    {
+     "n": "uncertainen",
+     "msb": 5,
+     "lsb": 5,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (disabled): This trigger will only match if the hardware\ncan perfectly evaluate it.\n1 (enabled): This trigger will match if it’s possible that it\nwould match if the Trigger Module had perfect\ninformation about the operations being performed.",
+     "s": [
+      1374
+     ]
+    },
+    {
+     "n": "s",
+     "msb": 4,
+     "lsb": 4,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in S/HS-mode. This bit is\nhard-wired to 0 if the hart does not support S-mode.",
+     "s": [
+      1375
+     ]
+    },
+    {
+     "n": "u",
+     "msb": 3,
+     "lsb": 3,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in U-mode. This bit is hard-\nwired to 0 if the hart does not support U-mode.",
+     "s": [
+      1376
+     ]
+    },
+    {
+     "n": "execute",
+     "msb": 2,
+     "lsb": 2,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, the trigger fires on the virtual address or opcode\nof an instruction that is executed.",
+     "s": [
+      1377
+     ]
+    },
+    {
+     "n": "store",
+     "msb": 1,
+     "lsb": 1,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, the trigger fires on the virtual address or data of\nany store.",
+     "s": [
+      1378
+     ]
+    },
+    {
+     "n": "load",
+     "msb": 0,
+     "lsb": 0,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, the trigger fires on the virtual address or data of\nany load.",
+     "s": [
+      1379
+     ]
+    }
+   ],
+   "s": [
+    1180,
+    1353,
+    1317
+   ]
+  },
+  {
+   "n": "Instruction Count (icount)",
+   "off": "0x7a1",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "vs",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in VS-mode. This bit is hard-\nwired to 0 if the hart does not support virtualization mode.",
+     "s": [
+      1404
+     ]
+    },
+    {
+     "n": "vu",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in VU-mode. This bit is hard-\nwired to 0 if the hart does not support virtualization mode.",
+     "s": [
+      1405
+     ]
+    },
+    {
+     "n": "hit",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "If this bit is implemented, the hardware sets it when this\ntrigger fires. The trigger’s user can set or clear it at any\ntime. It is used to determine which trigger(s) fires. If the\nbit is not implemented, it is always 0 and writing it has no\neffect.",
+     "s": [
+      1406
+     ]
+    },
+    {
+     "n": "count",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "1",
+     "d": "The trigger will generally fire after count instructions in\nenabled modes have been executed. See above for the\nprecise behavior.",
+     "s": [
+      1407
+     ]
+    },
+    {
+     "n": "m",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in M-mode.",
+     "s": [
+      1408
+     ]
+    },
+    {
+     "n": "pending",
+     "msb": null,
+     "lsb": null,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "This bit becomes set when count is decremented from 1 to\n0. It is cleared when the trigger fires, which will happen\njust before executing the next instruction in one of the\nenabled modes.",
+     "s": [
+      1409
+     ]
+    },
+    {
+     "n": "s",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in S/HS-mode. This bit is\nhard-wired to 0 if the hart does not support S-mode.",
+     "s": [
+      1410
+     ]
+    },
+    {
+     "n": "u",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger in U-mode. This bit is hard-\nwired to 0 if the hart does not support U-mode.",
+     "s": [
+      1413
+     ]
+    },
+    {
+     "n": "action",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The action to take when the trigger fires. The values are\nexplained in Table 12.",
+     "s": [
+      1414
+     ]
+    }
+   ],
+   "s": [
+    1181,
+    1403,
+    1381
+   ]
+  },
+  {
+   "n": "Interrupt Trigger (itrigger)",
+   "off": "0x7a1",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "hit",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "If this bit is implemented, the hardware sets it when this\ntrigger matches. The trigger’s user can set or clear it at any\ntime. It is used to determine which trigger(s) matched. If\nthe bit is not implemented, it is always 0 and writing it has\nno effect.",
+     "s": [
+      1430
+     ]
+    },
+    {
+     "n": "vs",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for interrupts that are taken\nfrom VS mode. This bit is hard-wired to 0 if the hart does\nnot support virtualization mode.",
+     "s": [
+      1433
+     ]
+    },
+    {
+     "n": "vu",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for interrupts that are taken\nfrom VU mode. This bit is hard-wired to 0 if the hart does\nnot support virtualization mode.",
+     "s": [
+      1434
+     ]
+    },
+    {
+     "n": "nmi",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, non-maskable interrupts cause this trigger to\nfire if the trigger is enabled for the current mode.",
+     "s": [
+      1435
+     ]
+    },
+    {
+     "n": "m",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for interrupts that are taken\nfrom M mode.",
+     "s": [
+      1436
+     ]
+    },
+    {
+     "n": "s",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for interrupts that are taken\nfrom S/HS mode. This bit is hard-wired to 0 if the hart\ndoes not support S-mode.",
+     "s": [
+      1437
+     ]
+    },
+    {
+     "n": "u",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for interrupts that are taken\nfrom U mode. This bit is hard-wired to 0 if the hart does\nnot support U-mode.",
+     "s": [
+      1438
+     ]
+    },
+    {
+     "n": "action",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The action to take when the trigger fires. The values are\nexplained in Table 12.",
+     "s": [
+      1439
+     ]
+    }
+   ],
+   "s": [
+    1182,
+    1429,
+    1416
+   ]
+  },
+  {
+   "n": "Exception Trigger (etrigger)",
+   "off": "0x7a1",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "hit",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "If this bit is implemented, the hardware sets it when this\ntrigger matches. The trigger’s user can set or clear it at any\ntime. It is used to determine which trigger(s) matched. If\nthe bit is not implemented, it is always 0 and writing it has\nno effect.",
+     "s": [
+      1452
+     ]
+    },
+    {
+     "n": "vs",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for exceptions that are taken\nfrom VS mode. This bit is hard-wired to 0 if the hart does\nnot support virtualization mode.",
+     "s": [
+      1453
+     ]
+    },
+    {
+     "n": "vu",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for exceptions that are taken\nfrom VU mode. This bit is hard-wired to 0 if the hart does\nnot support virtualization mode.",
+     "s": [
+      1454
+     ]
+    },
+    {
+     "n": "m",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for exceptions that are taken\nfrom M mode.",
+     "s": [
+      1455
+     ]
+    },
+    {
+     "n": "s",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for exceptions that are taken\nfrom S/HS mode. This bit is hard-wired to 0 if the hart\ndoes not support S-mode.",
+     "s": [
+      1456
+     ]
+    },
+    {
+     "n": "u",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When set, enable this trigger for exceptions that are taken\nfrom U mode. This bit is hard-wired to 0 if the hart does\nnot support U-mode.",
+     "s": [
+      1457
+     ]
+    },
+    {
+     "n": "action",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The action to take when the trigger fires. The values are\nexplained in Table 12.",
+     "s": [
+      1458
+     ]
+    }
+   ],
+   "s": [
+    1183,
+    1451,
+    1441
+   ]
+  },
+  {
+   "n": "External Trigger (tmexttrigger)",
+   "off": "0x7a1",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "hit",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "If this bit is implemented, the hardware sets it when this\ntrigger matches. The trigger’s user can set or clear it at any\ntime. It is used to determine which trigger(s) matched. If\nthe bit is not implemented, it is always 0 and writing it has\nno effect.",
+     "s": [
+      1471
+     ]
+    },
+    {
+     "n": "intctl",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "This optional bit, when set, causes this trigger to fire\nwhenever an attached interrupt controller signals a trigger.",
+     "s": [
+      1472
+     ]
+    },
+    {
+     "n": "select",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "Selects any combination of up to 16 TM external trigger\ninputs that cause this trigger to fire.",
+     "s": [
+      1473
+     ]
+    },
+    {
+     "n": "action",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "The action to take when the trigger fires. The values are\nexplained in Table 12.",
+     "s": [
+      1474
+     ]
+    }
+   ],
+   "s": [
+    1184,
+    1470,
+    1460
+   ]
+  },
+  {
+   "n": "Trigger Data 2 (tdata2)",
+   "off": "0x7a2",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [],
+   "s": [
+    1185,
+    1215
+   ]
+  },
+  {
+   "n": "Trigger Data 3 (tdata3)",
+   "off": "0x7a3",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [],
+   "s": [
+    1186,
+    1222
+   ]
+  },
+  {
+   "n": "Trigger Extra (RV32) (textra32)",
+   "off": "0x7a3",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "mhvalue",
+     "msb": 31,
+     "lsb": 26,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "Data used together with mhselect.",
+     "s": [
+      1490
+     ]
+    },
+    {
+     "n": "mhselect",
+     "msb": 25,
+     "lsb": 23,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (ignore): Ignore mhvalue.\n4 (mcontext): This trigger will only match or fire if the low\nbits of mcontext/hcontext equal mhvalue.\n1, 5 (mcontext_select): This trigger will only match or fire\nif the low bits of mcontext/hcontext equal {mhvalue,\nmhselect[2]}.\n2, 6 (vmid_select): This trigger will only match or fire if\nVMID in hgatp equals the lower VMIDMAX (defined in the\nPrivileged Spec) bits of {mhvalue, mhselect[2]}.\n3, 7 (reserved): Reserved.\nIf the H extension is not supported, the only legal values\nare 0 and 4.",
+     "s": [
+      1491
+     ]
+    },
+    {
+     "n": "sbytemask",
+     "msb": 19,
+     "lsb": 18,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When the least significant bit of this field is 1, it causes bits\n7:0 in the comparison to be ignored, when sselect=1. When\nthe next most significant bit of this field is 1, it causes bits\n15:8 to be ignored in the comparison, when sselect=1.",
+     "s": [
+      1492
+     ]
+    },
+    {
+     "n": "svalue",
+     "msb": 17,
+     "lsb": 2,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "Data used together with sselect.\nThis field should be tied to 0 when S-mode is not\nsupported.",
+     "s": [
+      1493
+     ]
+    },
+    {
+     "n": "sselect",
+     "msb": 1,
+     "lsb": 0,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "0 (ignore): Ignore svalue.\n1 (scontext): This trigger will only match or fire if the low\nbits of scontext equal svalue.\n2 (asid): This trigger will only match or fire if:\n• the mode is VS-mode or VU-mode and ASID in vsatp\nequals the lower ASIDMAX (defined in the Privileged\nSpec) bits of svalue.\n• in all other modes, ASID in satp equals the lower\nASIDMAX (defined in the Privileged Spec) bits of\nsvalue.\nThis field should be tied to 0 when S-mode is not\nsupported.",
+     "s": [
+      1494
+     ]
+    }
+   ],
+   "s": [
+    1187,
+    1489,
+    1476
+   ]
+  },
+  {
+   "n": "Trigger Extra (RV64) (textra64)",
+   "off": "0x7a3",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "sbytemask",
+     "msb": 39,
+     "lsb": 36,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "When the least significant bit of this field is 1, it causes bits\n7:0 in the comparison to be ignored, when sselect=1.\nLikewise, the second bit controls the comparison of bits\n15:8, third bit controls the comparison of bits 23:16, and\nfourth bit controls the comparison of bits 31:24.",
+     "s": [
+      1506
+     ]
+    }
+   ],
+   "s": [
+    1188,
+    1505,
+    1476
+   ]
+  },
+  {
+   "n": "Trigger Info (tinfo)",
+   "off": "0x7a4",
+   "acc": "",
+   "rst": "",
+   "d": "This register provides access to the trigger selected by tselect.",
+   "fields": [
+    {
+     "n": "version",
+     "msb": null,
+     "lsb": null,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Contains the version of the Sdtrig extension implemented.\n0 (0): Supports triggers as described in this spec at commit\n5a5c078, made on February 2, 2023.\nIn these older versions:\n1. mcontrol6 has a timing bit identical to timing\n2. hit0 behaves just as hit.\n3. hit1 is read-only 0.\n4. Encodings for size for access sizes larger than 64 bits\nare different.\n1 (1): Supports triggers as described in the ratified version\n1.0 of this document.",
+     "s": [
+      1237
+     ]
+    },
+    {
+     "n": "info",
+     "msb": null,
+     "lsb": null,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "One bit for each possible type enumerated in tdata1. Bit N\ncorresponds to type N. If the bit is set, then that type is\nsupported by the currently selected trigger.\nIf the currently selected trigger doesn’t exist, this field\ncontains 1.",
+     "s": [
+      1238
+     ]
+    }
+   ],
+   "s": [
+    1189,
+    1236,
+    1229
+   ]
+  },
+  {
+   "n": "Trigger Control (tcontrol)",
+   "off": "0x7a5",
+   "acc": "",
+   "rst": "",
+   "d": "This optional register is only accessible in M-mode and Debug Mode and provides various control bits related to triggers.",
+   "fields": [
+    {
+     "n": "mpte",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "M-mode previous trigger enable field.\nmpte and mte provide one solution to a problem regarding\ntriggers with action=0 firing in M-mode trap handlers. See\nSection 5.4 for more details.\nWhen any trap into M-mode is taken, mpte is set to the\nvalue of mte.",
+     "s": [
+      1246
+     ]
+    },
+    {
+     "n": "mte",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "M-mode trigger enable field.\n0 (disabled): Triggers with action=0 do not match/fire\nwhile the hart is in M-mode.\n1 (enabled): Triggers do match/fire while the hart is in M-\nmode.\nWhen any trap into M-mode is taken, mte is set to 0.\nWhen mret is executed, mte is set to the value of mpte.",
+     "s": [
+      1247
+     ]
+    }
+   ],
+   "s": [
+    1190,
+    1245,
+    1240
+   ]
+  },
+  {
+   "n": "Machine Context (mcontext)",
+   "off": "0x7a8",
+   "acc": "",
+   "rst": "",
+   "d": "This register must be implemented if hcontext is implemented, and is optional otherwise.",
+   "fields": [
+    {
+     "n": "hcontext",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "M-Mode or HS-Mode (using hcontext) software can write a\ncontext number to this register, which can be used to set\ntriggers that only fire in that specific context.\nAn implementation may tie any number of upper bits in\nthis field to 0. If the H extension is not implemented, it’s\nrecommended to implement 6 bits on RV32 and 13 bits on\nRV64 (as visible through the mcontext register). If the H\nextension is implemented, it’s recommended to\nimplement 7 bits on RV32 and 14 bits on RV64.",
+     "s": [
+      1269
+     ]
+    }
+   ],
+   "s": [
+    1191,
+    1268,
+    1263
+   ]
+  },
+  {
+   "n": "Machine Supervisor Context (mscontext)",
+   "off": "0x7aa",
+   "acc": "",
+   "rst": "",
+   "d": "This optional register is an alias for scontext.",
+   "fields": [],
+   "s": [
+    1192,
+    1271
+   ]
+  },
+  {
+   "n": "bypass",
+   "off": "0x1f",
+   "acc": "",
+   "rst": "",
+   "d": "JTAG requires this encoding",
+   "fields": [],
+   "s": [
+    1525,
+    1535
+   ]
+  },
+  {
+   "n": "idcode",
+   "off": "0x01",
+   "acc": "",
+   "rst": "",
+   "d": "To identify a specific silicon version",
+   "fields": [
+    {
+     "n": "Version",
+     "msb": 31,
+     "lsb": 28,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Identifies the release version of this part.",
+     "s": [
+      1543
+     ]
+    },
+    {
+     "n": "PartNumber",
+     "msb": 27,
+     "lsb": 12,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Identifies the designer’s part number of this part.",
+     "s": [
+      1544
+     ]
+    },
+    {
+     "n": "ManufId",
+     "msb": 11,
+     "lsb": 1,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "Identifies the designer/manufacturer of this part. Bits 6:0\nmust be bits 6:0 of the designer/manufacturer’s\nIdentification Code as assigned by JEDEC Standard\nJEP106. Bits 10:7 contain the modulo-16 count of the\nnumber of continuation characters (0x7f) in that same\nIdentification Code.",
+     "s": [
+      1545
+     ]
+    }
+   ],
+   "s": [
+    1526,
+    1542
+   ]
+  },
+  {
+   "n": "DTM Control and Status (dtmcs)",
+   "off": "0x10",
+   "acc": "",
+   "rst": "",
+   "d": "For Debugging",
+   "fields": [
+    {
+     "n": "errinfo",
+     "msb": 20,
+     "lsb": 18,
+     "acc": "R",
+     "rst": "4",
+     "d": "This optional field may provide additional detail about an\nerror that occurred when communicating with a DM. It is\nupdated whenever op is updated by the hardware or when\n1 is written to dmireset.\n0 (not implemented): This field is not implemented.\n1 (dmi error): There was an error between the DTM and\nDMI.\n2 (communication error): There was an error between the\nDMI and a DMI subordinate.\n3 (device error): The DMI subordinate reported an error.\n4 (unknown): There is no error to report, or no further\ninformation available about the error. This is the reset\nvalue if the field is implemented.\nOther values are reserved for future use by this\nspecification.",
+     "s": [
+      1553
+     ]
+    },
+    {
+     "n": "dtmhardreset",
+     "msb": 17,
+     "lsb": 17,
+     "acc": "W1",
+     "rst": "-",
+     "d": "Writing 1 to this bit does a hard reset of the DTM, causing\nthe DTM to forget about any outstanding DMI\ntransactions, and returning all registers and internal state\nto their reset value. In general this should only be used\nwhen the Debugger has reason to expect that the\noutstanding DMI transaction will never complete (e.g. a\nreset condition caused an inflight DMI transaction to be\ncancelled).",
+     "s": [
+      1554
+     ]
+    },
+    {
+     "n": "dmireset",
+     "msb": 16,
+     "lsb": 16,
+     "acc": "W1",
+     "rst": "-",
+     "d": "Writing 1 to this bit clears the sticky error state and resets\nerrinfo, but does not affect outstanding DMI transactions.",
+     "s": [
+      1555
+     ]
+    },
+    {
+     "n": "idle",
+     "msb": 14,
+     "lsb": 12,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "This is a hint to the debugger of the minimum number of\ncycles a debugger should spend in Run-Test/Idle after\nevery DMI scan to avoid a `busy' return code (dmistat of 3).\nA debugger must still check dmistat when necessary.\n0: It is not necessary to enter Run-Test/Idle at all.\n1: Enter Run-Test/Idle and leave it immediately.\n2: Enter Run-Test/Idle and stay there for 1 cycle before\nleaving.\nAnd so on.",
+     "s": [
+      1556
+     ]
+    },
+    {
+     "n": "dmistat",
+     "msb": 11,
+     "lsb": 10,
+     "acc": "R",
+     "rst": "0",
+     "d": "Read-only alias of op.",
+     "s": [
+      1557
+     ]
+    },
+    {
+     "n": "abits",
+     "msb": 9,
+     "lsb": 4,
+     "acc": "R",
+     "rst": "Preset",
+     "d": "The size of address in dmi.",
+     "s": [
+      1558
+     ]
+    },
+    {
+     "n": "version",
+     "msb": 3,
+     "lsb": 0,
+     "acc": "R",
+     "rst": "1",
+     "d": "0 (0.11): Version described in spec version 0.11.\n1 (1.0): Version described in spec versions 0.13 and 1.0.\n15 (custom): Version not described in any available version\nof this spec.",
+     "s": [
+      1561
+     ]
+    }
+   ],
+   "s": [
+    1527,
+    1552
+   ]
+  },
+  {
+   "n": "Debug Module Interface Access (dmi)",
+   "off": "0x11",
+   "acc": "",
+   "rst": "",
+   "d": "For Debugging",
+   "fields": [
+    {
+     "n": "address",
+     "msb": null,
+     "lsb": null,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Address used for DMI access. In Update-DR this value is\nused to access the DM over the DMI. op defines what this\nregister contains after every possible operation.",
+     "s": [
+      1572
+     ]
+    },
+    {
+     "n": "data",
+     "msb": null,
+     "lsb": null,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "The data to send to the DM over the DMI during Update-\nDR, and the data returned from the DM as a result of the\nprevious operation.",
+     "s": [
+      1573
+     ]
+    },
+    {
+     "n": "op",
+     "msb": null,
+     "lsb": null,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "When the debugger writes this field, it has the following\nmeaning:\n0 (nop): Ignore data and address.\nDon’t send anything over the DMI during Update-DR. This\noperation should never affect DMI busy or error status.\nThe address and data reported in the following Capture-\nDR are undefined.\nThis operation leaves the values in address and data\nUNSPECIFIED.\n1 (read): Read from address.\nWhen this operation succeeds, address contains the\naddress that was read from, and data contains the value\nthat was read.\n2 (write): Write data to address.\nThis operation leaves the values in address and data\nUNSPECIFIED.\n3 (reserved): Reserved.\nWhen the debugger reads this field, it means the following:\n0 (success): The previous operation completed\nsuccessfully.\n1 (reserved): Reserved.\n2 (failed): A previous operation failed. The data scanned\ninto dmi in this access will be ignored. This status is sticky\nand can be cleared by writing dmireset in dtmcs.\nThis indicates that the DM itself or the DMI responded\nwith an error. There are no specified cases in which the\nDM would respond with an error, and DMI is not required\nto support returning errors.\nIf a debugger sees this status, there might be additional\ninformation in errinfo.\n3 (busy): A DMI operation was attempted while a prior\nDMI operation was still in progress. The data scanned into\ndmi in this access will be ignored. This status is sticky and\ncan be cleared by writing dmireset in dtmcs. If a debugger\nsees this status, it needs to give the target more TCK edges\nbetween Update-DR and Capture-DR. The simplest way to\ndo that is to add extra transitions in Run-Test/Idle.",
+     "s": [
+      1576
+     ]
+    }
+   ],
+   "s": [
+    1528,
+    1571
+   ]
+  },
+  {
+   "n": "reserved (bypass)",
+   "off": "0x17",
+   "acc": "",
+   "rst": "",
+   "d": "Reserved for future RISC-V standards",
+   "fields": [],
+   "s": [
+    1529,
+    1530,
+    1531,
+    1532,
+    1533,
+    1534
+   ]
+  },
+  {
+   "n": "Long Name (shortname, at 0x123)",
+   "off": "",
+   "acc": "",
+   "rst": "",
+   "d": "1.4.",
+   "fields": [],
+   "s": [
+    186,
+    185
+   ]
+  },
+  {
+   "n": "Privilege Mode (priv, at virtual)",
+   "off": "",
+   "acc": "",
+   "rst": "",
+   "d": "Users can read this register to inspect the privilege mode that the hart was running in when the hart halted.",
+   "fields": [
+    {
+     "n": "v",
+     "msb": null,
+     "lsb": null,
+     "acc": "WARL",
+     "rst": "0",
+     "d": "Contains the virtualization mode the hart was operating in\nwhen Debug Mode was entered. The encoding is described\nin Table 11, and matches the virtualization mode encoding\nfrom the Privileged Spec. A user can write this value to\nchange the hart’s virtualization mode when exiting Debug\nMode.",
+     "s": [
+      1043
+     ]
+    },
+    {
+     "n": "prv",
+     "msb": null,
+     "lsb": null,
+     "acc": "R/W",
+     "rst": "0",
+     "d": "Contains the privilege mode the hart was operating in\nwhen Debug Mode was entered. The encoding is described\nin Table 11, and matches the privilege mode encoding from\nthe Privileged Spec. A user can write this value to change\nthe hart’s privilege mode when exiting Debug Mode.",
+     "s": [
+      1044
+     ]
+    }
+   ],
+   "s": [
+    1042,
+    1027
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "term": "DTM",
+   "meaning": "Debug Transport Module",
+   "s": [
+    229
+   ]
+  },
+  {
+   "term": "DMs",
+   "meaning": "Debug Modules",
+   "s": [
+    229
+   ]
+  },
+  {
+   "term": "DMI",
+   "meaning": "Debug Module Interface",
+   "s": [
+    229
+   ]
+  },
+  {
+   "term": "DM",
+   "meaning": "Debug Module",
+   "s": [
+    238
+   ]
+  },
+  {
+   "term": "TM",
+   "meaning": "Trigger Module",
+   "s": [
+    1047
+   ]
+  },
+  {
+   "term": "SEW",
+   "meaning": "selected element width",
+   "s": [
+    1131
+   ]
+  },
+  {
+   "term": "TAP",
+   "meaning": "Test Access Port",
+   "s": [
+    1515
+   ]
+  },
+  {
+   "term": "IR",
+   "meaning": "instruction register",
+   "s": [
+    1515
+   ]
+  },
+  {
+   "term": "DR",
+   "meaning": "data register",
+   "s": [
+    1515
+   ]
+  }
+ ],
+ "table_kinds": {
+  "0": "fields",
+  "1": "other",
+  "2": "other",
+  "3": "other",
+  "4": "other",
+  "5": "other",
+  "7": "other",
+  "8": "other",
+  "9": "other",
+  "10": "regmap",
+  "13": "fields",
+  "16": "fields",
+  "19": "fields",
+  "20": "fields",
+  "21": "fields",
+  "23": "fields",
+  "24": "fields",
+  "25": "fields",
+  "27": "fields",
+  "29": "fields",
+  "30": "fields",
+  "31": "fields",
+  "32": "fields",
+  "33": "fields",
+  "34": "fields",
+  "35": "fields",
+  "36": "fields",
+  "37": "regmap",
+  "38": "other",
+  "39": "fields",
+  "44": "other",
+  "45": "other",
+  "46": "other",
+  "47": "fields",
+  "48": "other",
+  "49": "other",
+  "51": "regmap",
+  "53": "fields",
+  "55": "fields",
+  "56": "fields",
+  "57": "fields",
+  "58": "fields",
+  "59": "fields",
+  "66": "other",
+  "67": "fields",
+  "73": "fields",
+  "75": "fields",
+  "77": "fields",
+  "78": "fields",
+  "79": "fields",
+  "80": "fields",
+  "81": "regmap",
+  "82": "fields",
+  "83": "fields",
+  "85": "fields",
+  "87": "other",
+  "88": "other",
+  "89": "other",
+  "90": "other",
+  "91": "other",
+  "92": "signals",
+  "93": "other",
+  "95": "other",
+  "97": "other",
+  "99": "other",
+  "102": "other",
+  "104": "other",
+  "106": "other",
+  "108": "other",
+  "110": "other",
+  "111": "other",
+  "112": "other",
+  "113": "other",
+  "114": "other",
+  "115": "other"
+ },
+ "undefined_acronyms": [
+  {
+   "term": "XLEN",
+   "uses": 110,
+   "s": [
+    63
+   ]
+  },
+  {
+   "term": "WARL",
+   "uses": 101,
+   "s": [
+    126
+   ]
+  },
+  {
+   "term": "JTAG",
+   "uses": 56,
+   "s": [
+    57
+   ]
+  },
+  {
+   "term": "CSR",
+   "uses": 43,
+   "s": [
+    58
+   ]
+  },
+  {
+   "term": "RISC",
+   "uses": 41,
+   "s": [
+    0
+   ]
+  },
+  {
+   "term": "GND",
+   "uses": 20,
+   "s": [
+    1588
+   ]
+  },
+  {
+   "term": "ISA",
+   "uses": 18,
+   "s": [
+    52
+   ]
+  },
+  {
+   "term": "CSRs",
+   "uses": 16,
+   "s": [
+    205
+   ]
+  },
+  {
+   "term": "PC",
+   "uses": 15,
+   "s": [
+    222
+   ]
+  },
+  {
+   "term": "DXLEN",
+   "uses": 13,
+   "s": [
+    63
+   ]
+  },
+  {
+   "term": "HS",
+   "uses": 12,
+   "s": [
+    1035
+   ]
+  },
+  {
+   "term": "GPRs",
+   "uses": 10,
+   "s": [
+    217
+   ]
+  },
+  {
+   "term": "MIPI",
+   "uses": 10,
+   "s": [
+    1583
+   ]
+  },
+  {
+   "term": "OS",
+   "uses": 8,
+   "s": [
+    50
+   ]
+  },
+  {
+   "term": "AMO",
+   "uses": 8,
+   "s": [
+    56
+   ]
+  },
+  {
+   "term": "TCK",
+   "uses": 8,
+   "s": [
+    1576
+   ]
+  },
+  {
+   "term": "NAPOT",
+   "uses": 7,
+   "s": [
+    70
+   ]
+  },
+  {
+   "term": "RV32",
+   "uses": 7,
+   "s": [
+    208
+   ]
+  },
+  {
+   "term": "RV64",
+   "uses": 7,
+   "s": [
+    208
+   ]
+  },
+  {
+   "term": "ELP",
+   "uses": 6,
+   "s": [
+    64
+   ]
+  },
+  {
+   "term": "GPR",
+   "uses": 6,
+   "s": [
+    65
+   ]
+  }
+ ],
+ "tldr": "When a design progresses from simulation to hardware implementation, a user’s control and understanding of the system’s current state drops dramatically. To help bring up and debug low level software and hardware, it is critical to have good debugging support built into the hardware.",
+ "issues": [],
+ "purpose": [],
+ "uses": [],
+ "constraints": [],
+ "unhappy": [],
+ "clocks": [],
+ "blocks": [],
+ "links": [],
+ "fsm": []
+}

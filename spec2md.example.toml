@@ -1,0 +1,16 @@
+# Copy to spec2md.toml in the folder where you run spec2md. Command-line flags override these.
+# API keys do NOT go here: put them in a .env file (GEMINI_API_KEY=...) or your environment.
+[spec2md]
+# gemini | anthropic | openai | xai | kimi | deepseek | openrouter | groq | mistral | together |
+# huggingface | cerebras | github | custom | command | none
+provider = "gemini"
+# model = ""            # leave empty to auto-pick a fast, low-cost model from the live list
+# base_url = ""         # for provider = "custom" (any OpenAI-compatible API)
+# api_key_env = ""      # only if your key is in a non-standard variable
+
+budget = 60000          # max input tokens per run
+chunk_tokens = 3000     # max input tokens per model call
+rpm = 0                 # max requests per minute; set e.g. 10 on free tiers
+parser = "auto"         # auto | docling | basic
+vlm = false             # Docling VLM pipeline for scanned PDFs
+animate = true          # GIF walkthroughs

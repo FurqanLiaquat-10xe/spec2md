@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spec2md"
+version = "0.3.0"
+description = "Turn hardware/technical specs (PDF, DOCX, HTML, MD) into a developer-friendly Markdown guide with diagrams, using as few LLM tokens as possible, with any model."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+classifiers = [
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+]
+# Core needs no LLM SDKs: providers talk HTTP with the standard library.
+dependencies = [
+  "pdfplumber>=0.10",
+  "python-docx>=1.0",
+  "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+docling = ["docling>=2.50"]
+dev = ["pytest>=8", "reportlab>=4"]
+
+[project.scripts]
+spec2md = "spec2md.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+filterwarnings = ["error::EncodingWarning"]

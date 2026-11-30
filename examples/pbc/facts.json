@@ -1,0 +1,529 @@
+{
+ "signals": [
+  {
+   "n": "clk",
+   "dir": "IN",
+   "w": "1",
+   "clk": "-",
+   "rst": "-",
+   "d": "Core clock, 500 MHz",
+   "g": "Clock & Reset",
+   "s": [
+    11
+   ],
+   "o": "table"
+  },
+  {
+   "n": "rst_n",
+   "dir": "IN",
+   "w": "1",
+   "clk": "-",
+   "rst": "-",
+   "d": "Active-low asynchronous reset",
+   "g": "Clock & Reset",
+   "s": [
+    12
+   ],
+   "o": "table"
+  },
+  {
+   "n": "in_valid",
+   "dir": "IN",
+   "w": "1",
+   "clk": "clk",
+   "rst": "0",
+   "d": "Upstream data valid",
+   "g": "in_* signals",
+   "s": [
+    13
+   ],
+   "o": "table"
+  },
+  {
+   "n": "in_ready",
+   "dir": "OUT",
+   "w": "1",
+   "clk": "clk",
+   "rst": "0",
+   "d": "PBC can accept data",
+   "g": "in_* signals",
+   "s": [
+    14
+   ],
+   "o": "table"
+  },
+  {
+   "n": "in_data",
+   "dir": "IN",
+   "w": "32",
+   "clk": "clk",
+   "rst": "-",
+   "d": "Upstream packet data",
+   "g": "in_* signals",
+   "s": [
+    15
+   ],
+   "o": "table"
+  },
+  {
+   "n": "in_last",
+   "dir": "IN",
+   "w": "1",
+   "clk": "clk",
+   "rst": "0",
+   "d": "Last beat of packet",
+   "g": "in_* signals",
+   "s": [
+    17
+   ],
+   "o": "table"
+  },
+  {
+   "n": "dma_req",
+   "dir": "OUT",
+   "w": "1",
+   "clk": "clk",
+   "rst": "0",
+   "d": "Request to DMA engine",
+   "g": "dma_* signals",
+   "s": [
+    18
+   ],
+   "o": "table"
+  },
+  {
+   "n": "dma_ack",
+   "dir": "IN",
+   "w": "1",
+   "clk": "clk",
+   "rst": "-",
+   "d": "DMA engine accepted request",
+   "g": "dma_* signals",
+   "s": [
+    19
+   ],
+   "o": "table"
+  },
+  {
+   "n": "irq_err",
+   "dir": "OUT",
+   "w": "1",
+   "clk": "clk",
+   "rst": "0",
+   "d": "Error interrupt, level high",
+   "g": "Interrupts",
+   "s": [
+    20
+   ],
+   "o": "table"
+  }
+ ],
+ "registers": [
+  {
+   "n": "CTRL",
+   "off": "0x00",
+   "acc": "RW",
+   "rst": "0x0000_0001",
+   "d": "Control register",
+   "fields": [
+    {
+     "n": "EN",
+     "msb": 0,
+     "lsb": 0,
+     "acc": "RW",
+     "rst": "1",
+     "d": "Enable the PBC",
+     "s": [
+      37
+     ]
+    },
+    {
+     "n": "FLUSH",
+     "msb": 1,
+     "lsb": 1,
+     "acc": "W1C",
+     "rst": "0",
+     "d": "Flush the buffer",
+     "s": [
+      38
+     ]
+    },
+    {
+     "n": "RSVD",
+     "msb": 31,
+     "lsb": 2,
+     "acc": "RO",
+     "rst": "0",
+     "d": "Reserved",
+     "s": [
+      39
+     ]
+    }
+   ],
+   "s": [
+    33,
+    36
+   ]
+  },
+  {
+   "n": "STATUS",
+   "off": "0x04",
+   "acc": "RO",
+   "rst": "0x0000_0000",
+   "d": "Status register",
+   "fields": [
+    {
+     "n": "COUNT",
+     "msb": 4,
+     "lsb": 0,
+     "acc": "RO",
+     "rst": "0",
+     "d": "Packets in buffer",
+     "s": [
+      42
+     ]
+    },
+    {
+     "n": "OVF",
+     "msb": 5,
+     "lsb": 5,
+     "acc": "RO",
+     "rst": "0",
+     "d": "Overflow occurred",
+     "s": [
+      43
+     ]
+    }
+   ],
+   "s": [
+    34,
+    41
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "term": "PBC",
+   "meaning": "Packet Buffer Controller",
+   "s": [
+    0
+   ]
+  },
+  {
+   "term": "DMA",
+   "meaning": "Direct Memory Access",
+   "s": [
+    2
+   ]
+  }
+ ],
+ "table_kinds": {
+  "0": "other",
+  "1": "signals",
+  "3": "regmap",
+  "4": "fields",
+  "5": "fields"
+ },
+ "undefined_acronyms": [
+  {
+   "term": "FSM",
+   "uses": 8,
+   "s": [
+    22
+   ]
+  },
+  {
+   "term": "SRAM",
+   "uses": 4,
+   "s": [
+    2
+   ]
+  }
+ ],
+ "tldr": "The PBC buffers packets from an upstream streaming interface in on-chip SRAM and hands complete packets to a DMA engine. In: a valid/ready beat stream (in_valid, in_ready, in_data, in_last). Out: DMA requests (dma_req/dma_ack) and an error interrupt. It decouples the line-rate receive path from the bursty DMA path.",
+ "purpose": [
+  {
+   "t": "Decouple the line-rate receive path from the bursty DMA path",
+   "s": [
+    2
+   ]
+  }
+ ],
+ "uses": [
+  {
+   "t": "Network interface cards needing up to 16 packets of elasticity",
+   "s": [
+    3
+   ]
+  }
+ ],
+ "constraints": [
+  {
+   "t": "Runs at 500 MHz in the core clock domain",
+   "s": [
+    3
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "n": "Ingress Unit",
+   "d": "Receives beats and writes them to the buffer",
+   "s": [
+    22
+   ]
+  },
+  {
+   "n": "Buffer SRAM",
+   "d": "Stores packet data",
+   "s": [
+    22
+   ]
+  },
+  {
+   "n": "Egress Unit",
+   "d": "Reads complete packets and requests DMA",
+   "s": [
+    22
+   ]
+  }
+ ],
+ "links": [
+  {
+   "f": "Upstream",
+   "t": "Ingress Unit",
+   "l": "in_data beats",
+   "k": "data",
+   "s": [
+    22
+   ]
+  },
+  {
+   "f": "Ingress Unit",
+   "t": "Buffer SRAM",
+   "l": "write beats",
+   "k": "data",
+   "s": [
+    22
+   ]
+  },
+  {
+   "f": "Buffer SRAM",
+   "t": "Egress Unit",
+   "l": "complete packets",
+   "k": "data",
+   "s": [
+    22
+   ]
+  },
+  {
+   "f": "Egress Unit",
+   "t": "DMA engine",
+   "l": "dma_req",
+   "k": "ctrl",
+   "s": [
+    22
+   ]
+  }
+ ],
+ "clocks": [],
+ "fsm": [
+  {
+   "name": "Ingress FSM",
+   "reset": "IDLE",
+   "states": [
+    {
+     "n": "IDLE",
+     "d": "Waiting for a packet",
+     "s": [
+      25
+     ]
+    },
+    {
+     "n": "WAIT_DATA",
+     "d": "Waiting for buffer space",
+     "s": [
+      25
+     ]
+    },
+    {
+     "n": "WRITE",
+     "d": "Writing beats to the buffer",
+     "s": [
+      25
+     ]
+    },
+    {
+     "n": "DONE",
+     "d": "Packet complete",
+     "s": [
+      25
+     ]
+    },
+    {
+     "n": "ERROR",
+     "d": "Overflow; left only by reset",
+     "s": [
+      25
+     ]
+    }
+   ],
+   "tr": [
+    {
+     "f": "IDLE",
+     "t": "WAIT_DATA",
+     "c": "in_valid asserted",
+     "s": [
+      25
+     ]
+    },
+    {
+     "f": "WAIT_DATA",
+     "t": "WRITE",
+     "c": "buffer has space",
+     "s": [
+      25
+     ]
+    },
+    {
+     "f": "WRITE",
+     "t": "DONE",
+     "c": "in_last high",
+     "s": [
+      25
+     ]
+    },
+    {
+     "f": "DONE",
+     "t": "IDLE",
+     "c": "next cycle",
+     "s": [
+      25
+     ]
+    },
+    {
+     "f": "WRITE",
+     "t": "ERROR",
+     "c": "buffer overflow",
+     "s": [
+      25
+     ]
+    }
+   ],
+   "path": [
+    "IDLE",
+    "WAIT_DATA",
+    "WRITE",
+    "DONE",
+    "IDLE"
+   ],
+   "s": [
+    25
+   ]
+  }
+ ],
+ "timing": [
+  {
+   "name": "Beat transfer and DMA request",
+   "d": "in_ready follows in_valid by one cycle; dma_req 2 cycles after in_last",
+   "s": [
+    27
+   ],
+   "sig": [
+    {
+     "n": "clk",
+     "w": "p........"
+    },
+    {
+     "n": "in_valid",
+     "w": "01....0.."
+    },
+    {
+     "n": "in_ready",
+     "w": "0.1...0.."
+    },
+    {
+     "n": "in_data",
+     "w": "x==.==x..",
+     "data": [
+      "D0",
+      "D1",
+      "D2",
+      "D3"
+     ]
+    },
+    {
+     "n": "in_last",
+     "w": "0....10.."
+    },
+    {
+     "n": "dma_req",
+     "w": "0......10"
+    }
+   ]
+  }
+ ],
+ "unhappy": [
+  {
+   "topic": "backpressure",
+   "t": "When the buffer is full, in_ready is deasserted and the upstream stalls; in_data must be held stable while in_ready is low.",
+   "s": [
+    27,
+    29
+   ]
+  },
+  {
+   "topic": "error",
+   "t": "Buffer overflow in WRITE moves the FSM to ERROR and raises irq_err; only reset leaves ERROR.",
+   "s": [
+    25
+   ]
+  },
+  {
+   "topic": "reset",
+   "t": "After reset the ingress FSM is in IDLE.",
+   "s": [
+    25
+   ]
+  }
+ ],
+ "issues": [
+  {
+   "k": "MISSING",
+   "topic": "backpressure",
+   "t": "Behaviour when in_valid drops before in_ready is asserted is not stated.",
+   "q": "May the upstream deassert in_valid before in_ready, and is the beat lost?",
+   "s": [
+    27
+   ]
+  },
+  {
+   "k": "AMBIGUITY",
+   "topic": "error",
+   "t": "Whether partial packets are dropped on overflow is undecided.",
+   "q": "On overflow, are partial packets dropped or kept?",
+   "s": [
+    29
+   ]
+  },
+  {
+   "k": "CONTRADICTION",
+   "topic": "other",
+   "t": "in_data is [31:0] in Table 1 but described as 64 bits wide in Architecture.",
+   "q": "Is in_data 32 or 64 bits?",
+   "s": [
+    22
+   ]
+  },
+  {
+   "k": "MISSING",
+   "topic": "cdc",
+   "t": "The DMA engine's clock domain is not stated, so any crossing is undefined.",
+   "q": "Is the DMA engine on clk, or is there a clock-domain crossing?",
+   "s": [
+    22
+   ]
+  }
+ ],
+ "dropped": 1
+}
