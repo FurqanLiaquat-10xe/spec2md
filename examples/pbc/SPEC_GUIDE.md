@@ -406,7 +406,7 @@ What the spec leaves unstated, leaves open or contradicts: the information you n
 
 ### Read these first
 
-The findings most likely to change the test plan or hide a feature to test: undecided behaviour, contradictions, priorities, events with no rule in some states, error handling and reset.
+The findings most likely to change the test plan or hide a feature to test: undecided behaviour, contradictions, priorities, missing rules, error handling and reset.
 
 1. [H-15](#h-15) (high, undecided): The spec says this is not decided: “The spec owner has not decided whether partial packets are dropped on overflow.”
 2. [H-04](#h-04) (high, contradiction): `STATUS.COUNT` is 4 bits (max 15) but the spec allows up to 16 packets.

@@ -224,8 +224,9 @@ Most verification misses come from things the spec never says. Spec2MD looks for
   - outputs without reset values, reset type, reset in the middle of an operation;
   - more than one clock with no clock-domain crossing described;
   - text where the spec itself says something is not decided;
-  - an event described in some states but not in others (for example SRET described in HS-mode and
-    M-mode but not in VS-mode): each such hole is a feature the test plan could miss.
+  - an event with a rule in some states but none found in others (for example a trap or return
+    instruction). A missing rule can also mean the extraction missed it, so these are medium
+    severity and ask you to check the cited section before asking the spec owner.
 
 **By the model (optional):** while reading each section it also returns dependencies, priorities and
 error handling, checked against the cited lines like everything else. Then one small cross-check call

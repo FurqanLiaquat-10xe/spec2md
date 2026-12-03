@@ -268,13 +268,13 @@ def extra_checks(facts: dict, g: dict, say, alltext: str) -> None:
             "Is there one rule for when a write to these fields takes effect, and does an operation in progress finish under the old value?",
             [i for e in late for i in e["s"]][:3], flds,
             scen="Write each field while an operation that depends on it is in progress, and right before one starts.")
-    # an event described in some states but not in others (SRET in HS-mode and M-mode, but not in VS-mode)
+    # an event found in some states but not in others. The tool cannot tell "the spec never says" from "the model
+    # missed it", so this asks to check the spec first and is never high.
     for m in facts.get("fsm", []):
-        path = set(m.get("path") or [])
         for ev, have, miss in missing_events(m):
-            say("fsm", "high" if path & set(miss) else "medium",
-                f"{m.get('name') or 'FSM'}: what `{ev}` does in {', '.join(f'`{x}`' for x in miss)} is not described "
-                f"(it is described in {', '.join(f'`{x}`' for x in have)}).",
+            say("fsm", "medium",
+                f"{m.get('name') or 'FSM'}: no rule for `{ev}` in {', '.join(f'`{x}`' for x in miss)} was found "
+                f"(found in {', '.join(f'`{x}`' for x in have)}). Check the spec; if it is not there, ask the spec owner.",
                 f"What happens on {ev} in {', '.join(miss)}: ignored, an error or exception, or a transition (to which state)?",
                 m.get("s", [])[:1], miss + [ev],
                 scen=f"Cause {ev} in {', '.join(miss)}; check the resulting state and every status field.")
@@ -344,7 +344,7 @@ def scenarios(facts: dict, g: dict, gaps: list[dict]) -> list[dict]:
     for m in fsms:
         for ev, have, miss in missing_events(m):
             add("Event in an undescribed state", f"Cause {ev} in {', '.join(f'`{x}`' for x in miss)}; check the resulting state and status.",
-                f"{ev} is described only in {', '.join(have)}; the expected result elsewhere is a guess until the spec owner answers.",
+                f"Rules for {ev} were found only in {', '.join(have)}; confirm the expected result elsewhere in the spec or with its owner.",
                 [ev, *miss], m.get("s", [])[:1])
     # 3. unexpected input in a state
     if main:

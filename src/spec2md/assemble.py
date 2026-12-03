@@ -485,7 +485,7 @@ def build(doc: SpecDoc, facts: dict, out: Path, spec: Path, meta: dict, do_anima
         if top:
             W.w("### Read these first", "",
                 "The findings most likely to change the test plan or hide a feature to test: undecided behaviour, "
-                "contradictions, priorities, events with no rule in some states, error handling and reset.", "",
+                "contradictions, priorities, missing rules, error handling and reset.", "",
                 *[f"{i}. [{g['id']}](#{g['id'].lower()}) ({g['sev']}, {g['cat']}): {esc(g['t'])}" for i, g in enumerate(top, 1)], "")
         W.w("| Category | High | Medium | Low |", "|---|---|---|---|",
             *[f"| [{c}](#{_slug('hidden-' + c)}) | {sum(g['sev'] == 'high' for g in gs)} | {sum(g['sev'] == 'medium' for g in gs)} | "
