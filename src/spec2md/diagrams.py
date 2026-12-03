@@ -478,6 +478,12 @@ def _sub(f: dict, name: str, trs: list[dict], path: list[str] | None = None) -> 
             "reset": f.get("reset") if f.get("reset") in used else ""}
 
 
+def event_of(cond: str) -> str:
+    """The event a transition condition starts with: "trap not delegated ..." -> "trap", "SRET with V=0" -> "SRET"."""
+    w = re.sub(r"^\W*(?:(?:when|if|on|after|the|a|an)\s+)*", "", cond or "", flags=re.I).split()
+    return w[0].strip(",;:()") if w else ""
+
+
 def split_fsm(f: dict, max_edges: int = 8) -> list[dict]:
     """A dense FSM as several small figures: one per event (first word of the condition: trap, SRET, ...);
     a crowded event is split again by its shared target ("trap into M-mode") or source ("SRET from HS-mode")."""
@@ -485,15 +491,13 @@ def split_fsm(f: dict, max_edges: int = 8) -> list[dict]:
         return [f]
     ev: dict[str, list] = defaultdict(list)
     for t in f["tr"]:
-        w = re.sub(r"^\W*(?:(?:when|if|on|after|the|a|an)\s+)*", "", t.get("c") or "", flags=re.I).split()
-        ev[(w[0].strip(",;:()") if w else "other").lower()].append(t)
+        ev[(event_of(t.get("c")) or "other").lower()].append(t)
     small = [k for k, v in ev.items() if len(v) < 2]
     if len(small) > 1:
         ev["other"] = [t for k in small for t in ev.pop(k)] + ev.get("other", [])
     out = []
     for k, trs in ev.items():
-        word = re.sub(r"^\W*(?:(?:when|if|on|after|the|a|an)\s+)*", "", trs[0].get("c") or "", flags=re.I).split()
-        label = word[0].strip(",;:()") if k != "other" and word else "other events"
+        label = event_of(trs[0].get("c")) if k != "other" else "other events"
         if len(trs) <= 6:
             out.append(_sub(f, f"{f.get('name') or 'FSM'}: {label}", trs))
             continue

@@ -173,3 +173,34 @@ def test_relation_endpoints_resolve_to_fields_and_modes_route_to_fsm():
                    + [{"f": "HS", "t": x, "c": "SRET with SPP"} for x in ("U", "VS", "VU")]}
     assert [p["name"] for p in D.split_fsm(dense)] == ["Modes: trap into M", "Modes: trap into HS", "Modes: SRET"]
     assert [(t["f"], t["t"]) for t in D.path_only(dense)["tr"]] == [("VS", "HS"), ("HS", "VS")]
+
+
+def test_scenarios_and_hidden_info_for_any_spec():
+    from spec2md import analysis, insights
+    m = {"name": "Modes", "reset": "", "s": [1], "path": ["HS", "VS", "HS"], "states": [{"n": x, "s": []} for x in ("M", "HS", "VS")],
+         "tr": [{"f": "VS", "t": "HS", "c": "trap delegated", "s": [1]}, {"f": "HS", "t": "M", "c": "trap not delegated", "s": [1]},
+                {"f": "VS", "t": "M", "c": "trap not delegated", "s": [1]}, {"f": "HS", "t": "VS", "c": "SRET with SPV=1", "s": [1]},
+                {"f": "M", "t": "VS", "c": "SRET with V=0", "s": [1]}, {"f": "VS", "t": "M", "c": "buffer has space", "s": [1]},
+                {"f": "HS", "t": "VS", "c": "buffer overflow", "s": [1]}]}
+    f = {"fsm": [m], "registers": [], "signals": [], "errors": [], "gaps": [],
+         "relations": [{"a": "trap into HS", "r": "sets", "b": "SPV", "s": [1]}, {"a": "trap into M", "r": "sets", "b": "MPV", "s": [1]}],
+         "model_prio": [{"hi": "SEI", "lo": "SSI", "t": "", "s": [1]}, {"hi": "SSI", "lo": "STI", "t": "", "s": [1]}]}
+    f["entity_kinds"] = {"M": "state", "HS": "state", "VS": "state", "SPV": "status", "MPV": "status"}
+    for r in f["relations"]:  # endpoints that are not entities are events
+        f["entity_kinds"].setdefault(r["a"], "event")
+    g = insights.build_graph(f)
+    # SRET leads to VS from HS and M but is not described in VS (a trap in M neither): holes a test plan must ask about.
+    # "buffer ..." starts two conditions but never leads to the same state twice: a condition, not an event.
+    assert insights.missing_events(m) == [("trap", ["HS", "VS"], ["M"]), ("SRET", ["HS", "M"], ["VS"])]
+    # a trap into HS writes SPV, not MPV ("into X" must match the target state)
+    assert insights._effects(f, g, m["tr"][0]) == ["sets SPV"] and insights._effects(f, g, m["tr"][1]) == ["sets MPV"]
+    sc = insights.scenarios(f, g, [])
+    kinds = [x["kind"] for x in sc]
+    assert kinds.count("Transition coverage") == 7 and kinds.count("Event in an undescribed state") == 2
+    assert any("expect the order SEI > SSI > STI" in x["t"] for x in sc) and kinds.count("Priority") == 1
+    assert "one instruction" in " ".join(x["t"] for x in sc)  # no ports or waveforms: instruction-level wording
+    # read-first list: severity, then categories that change a test plan; extraction doubts never in it
+    gaps = [{"cat": "latency", "sev": "high", "t": "a"}, {"cat": "undecided", "sev": "high", "t": "b"},
+            {"cat": "x", "sev": "high", "t": "Table 4 as extracted is truncated"}]
+    analysis.enrich(gaps)
+    assert [x["t"] for x in insights.must_know(gaps)] == ["b", "a"] and gaps[2]["cat"] == "extraction"

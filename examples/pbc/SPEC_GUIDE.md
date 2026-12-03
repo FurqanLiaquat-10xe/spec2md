@@ -14,7 +14,7 @@ The PBC buffers packets from an upstream streaming interface in on-chip SRAM and
 - 1 state machine(s) ([section 7](#7-state-machines))
 - 2 registers ([section 13](#13-register-map))
 - **10 high-priority open questions** and 7 medium ([section 15](#15-hidden-information--open-questions))
-- 13 verification scenarios the spec implies but does not list ([section 16](#16-verification-scenarios))
+- 21 verification scenarios the spec implies but does not list ([section 16](#16-verification-scenarios))
 
 ## 2. Glossary
 
@@ -404,6 +404,21 @@ Every sentence that states an obligation or a behaviour: 3 MUST, 0 SHOULD, 0 MAY
 
 What the spec leaves unstated, leaves open or contradicts: the information you need before writing the test plan and the verification scenarios. Each finding says why it matters for verification, the question to ask the spec owner, and the scenarios it points to. All of it is also in [`hidden_info.csv`](hidden_info.csv) (opens in Excel or Google Sheets).
 
+### Read these first
+
+The findings most likely to change the test plan or hide a feature to test: undecided behaviour, contradictions, priorities, events with no rule in some states, error handling and reset.
+
+1. [H-15](#h-15) (high, undecided): The spec says this is not decided: “The spec owner has not decided whether partial packets are dropped on overflow.”
+2. [H-04](#h-04) (high, contradiction): `STATUS.COUNT` is 4 bits (max 15) but the spec allows up to 16 packets.
+3. [H-05](#h-05) (high, contradiction): `in_data` is 32 bits in the table but 64 bits in the text.
+4. [H-13](#h-13) (high, priority): Ingress FSM: in `WRITE` several exits are possible (in_last high; buffer overflow); which one wins if they happen in the same cycle is not stated.
+5. [H-01](#h-01) (high, protocol): `in_valid`/`in_ready` handshake: the spec does not say whether `in_valid` must stay asserted until `in_ready` is seen.
+6. [H-02](#h-02) (high, protocol): `dma_req`/`dma_ack` handshake: the spec does not say whether `dma_req` must stay asserted until `dma_ack` is seen.
+7. [H-12](#h-12) (high, error): Error `buffer overflow`: clear is not described.
+8. [H-14](#h-14) (high, simultaneity): CTRL.FLUSH can be written while the ingress FSM is in WRITE; the effect on the packet being written and on a pending dma_req is not stated.
+9. [H-06](#h-06) (high, interrupt): How `irq_err` is cleared is not stated.
+10. [H-08](#h-08) (high, register): `CTRL.FLUSH` is marked W1C (write-1-to-clear a status bit) but the text uses it as a command (“Writing 1 to CTRL.FLUSH empties the buffer and clears”). The access type may be wrong (W1S/WO, self-clearing?), and what it reads back is unclear.
+
 | Category | High | Medium | Low |
 |---|---|---|---|
 | [protocol](#hidden-protocol) | 2 | 1 | 0 |
@@ -564,73 +579,99 @@ Scenarios the spec implies but never lists, worked out from the dependencies, st
 
 | Kind | Scenarios |
 |---|---|
-| Configuration change during operation | 2 |
+| Transition coverage | 5 |
 | Unexpected input in a state | 2 |
+| Error condition | 1 |
+| Configuration change during operation | 2 |
 | Competing events in one cycle | 1 |
-| Error injection | 1 |
 | Hardware/software race | 1 |
+| Implementation choice | 1 |
+| Register access | 2 |
 | Boundary | 2 |
 | Reset | 1 |
 | Handshake stress | 2 |
 | Abort the main flow | 1 |
 
-### Configuration change during operation
+### Transition coverage
 
 | # | Scenario | Why it is hidden in the spec | Open questions | Source |
 |---|---|---|---|---|
-| S-01 | Change `CTRL.EN` while the design is in WAIT_DATA, WRITE, DONE; also back to its old value one cycle later. | It affects `in_ready` (path: CTRL.EN —enables→ in_ready); the spec does not say what happens to an operation in progress. | [H-01](#h-01), [H-16](#h-16), [H-19](#h-19) | [p.2 §5.4](../../tests/fixtures/pbc_spec.pdf#page=2) |
-| S-02 | Change `CTRL.FLUSH` while the design is in WAIT_DATA, WRITE, DONE; also back to its old value one cycle later. | It affects `STATUS.COUNT` (path: CTRL.FLUSH —clears→ STATUS.COUNT); the spec does not say what happens to an operation in progress. | [H-08](#h-08), [H-04](#h-04), [H-14](#h-14), [H-17](#h-17) | [p.2 §5.4](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-01 | From `IDLE`, make “in_valid asserted” true; expect `WAIT_DATA`. Check that nothing else changes. | One directed test per described transition; the spec gives the condition but not the side effects. | - | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-02 | From `WAIT_DATA`, make “buffer has space” true; expect `WRITE`. Check that nothing else changes. | One directed test per described transition; the spec gives the condition but not the side effects. | [H-13](#h-13), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-03 | From `WRITE`, make “in_last high” true; expect `DONE`. Check that nothing else changes. | One directed test per described transition; the spec gives the condition but not the side effects. | [H-13](#h-13), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-04 | From `DONE`, make “next cycle” true; expect `IDLE`. Check that nothing else changes. | One directed test per described transition; the spec gives the condition but not the side effects. | - | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-05 | From `WRITE`, make “buffer overflow” true; expect `ERROR`. Check that nothing else changes. | One directed test per described transition; the spec gives the condition but not the side effects. | [H-13](#h-13), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
 
 ### Unexpected input in a state
 
 | # | Scenario | Why it is hidden in the spec | Open questions | Source |
 |---|---|---|---|---|
-| S-03 | Assert `in_valid` while Ingress FSM is in WAIT_DATA, WRITE, DONE (where no transition uses it). | `in_valid` only moves the FSM out of IDLE; what it does elsewhere (ignored, queued, error) is not stated. | [H-13](#h-13), [H-01](#h-01), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
-| S-04 | Assert `in_last` while Ingress FSM is in IDLE, WAIT_DATA, DONE (where no transition uses it). | `in_last` only moves the FSM out of WRITE; what it does elsewhere (ignored, queued, error) is not stated. | [H-13](#h-13) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-06 | Assert `in_valid` while Ingress FSM is in WAIT_DATA, WRITE, DONE (where no transition uses it). | `in_valid` only moves the FSM out of IDLE; what it does elsewhere (ignored, queued, error) is not stated. | [H-13](#h-13), [H-01](#h-01), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-07 | Assert `in_last` while Ingress FSM is in IDLE, WAIT_DATA, DONE (where no transition uses it). | `in_last` only moves the FSM out of WRITE; what it does elsewhere (ignored, queued, error) is not stated. | [H-13](#h-13) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+
+### Error condition
+
+| # | Scenario | Why it is hidden in the spec | Open questions | Source |
+|---|---|---|---|---|
+| S-08 | Make “the buffer overflows while the FSM is in WRITE” true in WRITE; expect `STATUS.OVF, irq_err`. Then make each part false in turn (the buffer overflows; the FSM is in WRITE) and expect no STATUS.OVF, irq_err. | Reported via STATUS.OVF, irq_err; cleared by not stated; recovery: ERROR is left only by reset. | [H-13](#h-13), [H-12](#h-12), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+
+### Configuration change during operation
+
+| # | Scenario | Why it is hidden in the spec | Open questions | Source |
+|---|---|---|---|---|
+| S-09 | Change `CTRL.EN` while in WAIT_DATA, WRITE, DONE; then change it back one cycle later. | It affects `in_ready` (path: CTRL.EN —enables→ in_ready); the spec does not say what happens to an operation in progress. | [H-01](#h-01), [H-16](#h-16), [H-19](#h-19) | [p.2 §5.4](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-10 | Change `CTRL.FLUSH` while in WAIT_DATA, WRITE, DONE; then change it back one cycle later. | It affects `STATUS.COUNT` (path: CTRL.FLUSH —clears→ STATUS.COUNT); the spec does not say what happens to an operation in progress. | [H-08](#h-08), [H-04](#h-04), [H-14](#h-14), [H-17](#h-17) | [p.2 §5.4](../../tests/fixtures/pbc_spec.pdf#page=2) |
 
 ### Competing events in one cycle
 
 | # | Scenario | Why it is hidden in the spec | Open questions | Source |
 |---|---|---|---|---|
-| S-05 | In `WRITE`, make in_last high and buffer overflow true in the same cycle; then one cycle apart in both orders. | 2 exits from WRITE: DONE when in_last high; ERROR when buffer overflow. | [H-13](#h-13), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
-
-### Error injection
-
-| # | Scenario | Why it is hidden in the spec | Open questions | Source |
-|---|---|---|---|---|
-| S-06 | Cause `buffer overflow` in WRITE; also together with the normal exit of that state, and again right after recovery. | Reported via STATUS.OVF, irq_err; cleared by not stated; recovery: ERROR is left only by reset. | [H-13](#h-13), [H-12](#h-12), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-11 | In `WRITE`, make in_last high and buffer overflow true at the same time; then one cycle apart in both orders. | 2 exits from WRITE: DONE when in_last high; ERROR when buffer overflow. | [H-13](#h-13), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
 
 ### Hardware/software race
 
 | # | Scenario | Why it is hidden in the spec | Open questions | Source |
 |---|---|---|---|---|
-| S-07 | Read (and clear, if writable) `STATUS.OVF` in exactly the cycle `ERROR` updates it; repeat one cycle before and after. | `STATUS.OVF` is changed by hardware (ERROR) and accessed by software; same-cycle ordering is rarely specified. | - | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-12 | Read (and write, if writable) `STATUS.OVF` in exactly the cycle `ERROR` updates it; repeat one cycle before and after. | `STATUS.OVF` is changed by hardware (ERROR) and accessed by software; the ordering is rarely specified. | - | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+
+### Implementation choice
+
+| # | Scenario | Why it is hidden in the spec | Open questions | Source |
+|---|---|---|---|---|
+| S-13 | Run the affected tests once per allowed choice (smallest, largest, zero if allowed): “The spec owner has not decided whether partial packets are dropped on overflow.” | The spec leaves this to the implementation, so the test plan needs a configuration per choice and a checker that reads it. | - | [p.2 §5.3](../../tests/fixtures/pbc_spec.pdf#page=2) |
+
+### Register access
+
+| # | Scenario | Why it is hidden in the spec | Open questions | Source |
+|---|---|---|---|---|
+| S-14 | `CTRL`: read every field after reset (2 of 2 reset values stated); write all-ones then all-zeros and read back; check reserved bits read and write as stated. | Basic register checks; reset values and reserved-bit behaviour are the details most often left unstated. | [H-08](#h-08), [H-14](#h-14), [H-16](#h-16), [H-17](#h-17) | [p.2 §6](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-15 | `STATUS`: read every field after reset (2 of 2 reset values stated); write all-ones then all-zeros and read back; check that read-only fields ignore writes: COUNT, OVF. | Basic register checks; reset values and reserved-bit behaviour are the details most often left unstated. | [H-04](#h-04), [H-17](#h-17), [H-09](#h-09), [H-11](#h-11) | [p.2 §6](../../tests/fixtures/pbc_spec.pdf#page=2) [p.3 §6](../../tests/fixtures/pbc_spec.pdf#page=3) |
 
 ### Boundary
 
 | # | Scenario | Why it is hidden in the spec | Open questions | Source |
 |---|---|---|---|---|
-| S-08 | Fill to 15, 16 and 17 packets; drain from full; full and empty back to back; read STATUS.COUNT at each step. | The spec states a limit of 16 packets, and STATUS.COUNT has to count it. | [H-15](#h-15), [H-04](#h-04), [H-17](#h-17), [H-09](#h-09) | [p.1 §1](../../tests/fixtures/pbc_spec.pdf#page=1) |
-| S-09 | Drive `in_data` with all-zeros, all-ones, walking-one and the top bit only. | 32-bit input: upper bits are where truncation bugs hide. | [H-05](#h-05) | [p.1 §3](../../tests/fixtures/pbc_spec.pdf#page=1) |
+| S-16 | Fill to 15, 16 and 17 packets; drain from full; full and empty back to back; read STATUS.COUNT at each step. | The spec states a limit of 16 packets, and STATUS.COUNT has to count it. | [H-15](#h-15), [H-04](#h-04), [H-17](#h-17), [H-09](#h-09) | [p.1 §1](../../tests/fixtures/pbc_spec.pdf#page=1) |
+| S-17 | Drive `in_data` with all-zeros, all-ones, walking-one and the top bit only. | 32-bit input: upper bits are where truncation bugs hide. | [H-05](#h-05) | [p.1 §3](../../tests/fixtures/pbc_spec.pdf#page=1) |
 
 ### Reset
 
 | # | Scenario | Why it is hidden in the spec | Open questions | Source |
 |---|---|---|---|---|
-| S-10 | Assert reset in every state of Ingress FSM (IDLE, WAIT_DATA, WRITE, DONE, ERROR), including in the middle of a transfer; release it during a request. | Reset state: IDLE; outputs and data in flight after a mid-operation reset are rarely specified. | - | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-18 | Assert reset in every state of Ingress FSM (IDLE, WAIT_DATA, WRITE, DONE, ERROR), including in the middle of a transfer; release it during a request. | Reset state: IDLE; outputs and data in flight after a mid-operation reset are rarely specified. | - | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
 
 ### Handshake stress
 
 | # | Scenario | Why it is hidden in the spec | Open questions | Source |
 |---|---|---|---|---|
-| S-11 | `in_valid`/`in_ready`: back-to-back; in_ready low for 1, 2 and many cycles; in_valid dropped before in_ready; in_ready high before in_valid; random gaps. | Covers every ordering of the two handshake signals the spec allows or leaves open. | [H-01](#h-01), [H-16](#h-16), [H-19](#h-19) | [p.1 §3](../../tests/fixtures/pbc_spec.pdf#page=1) |
-| S-12 | `dma_req`/`dma_ack`: back-to-back; dma_ack low for 1, 2 and many cycles; dma_req dropped before dma_ack; dma_ack high before dma_req; random gaps. | Covers every ordering of the two handshake signals the spec allows or leaves open. | [H-02](#h-02), [H-14](#h-14), [H-03](#h-03), [H-21](#h-21) | [p.2 §3](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-19 | `in_valid`/`in_ready`: back-to-back; in_ready low for 1, 2 and many cycles; in_valid dropped before in_ready; in_ready high before in_valid; random gaps. | Covers every ordering of the two handshake signals the spec allows or leaves open. | [H-01](#h-01), [H-16](#h-16), [H-19](#h-19) | [p.1 §3](../../tests/fixtures/pbc_spec.pdf#page=1) |
+| S-20 | `dma_req`/`dma_ack`: back-to-back; dma_ack low for 1, 2 and many cycles; dma_req dropped before dma_ack; dma_ack high before dma_req; random gaps. | Covers every ordering of the two handshake signals the spec allows or leaves open. | [H-02](#h-02), [H-14](#h-14), [H-03](#h-03), [H-21](#h-21) | [p.2 §3](../../tests/fixtures/pbc_spec.pdf#page=2) |
 
 ### Abort the main flow
 
 | # | Scenario | Why it is hidden in the spec | Open questions | Source |
 |---|---|---|---|---|
-| S-13 | Run the main flow (IDLE → WAIT_DATA → WRITE → DONE → IDLE) and interrupt it at each step by reset, `buffer overflow`; then run it again. | Recovery from an interrupted operation is where stale state and lost data appear. | [H-13](#h-13), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
+| S-21 | Run the main flow (IDLE → WAIT_DATA → WRITE → DONE → IDLE) and interrupt it at each step by reset, `buffer overflow`; then run it again. | Recovery from an interrupted operation is where stale state and lost data appear. | [H-13](#h-13), [H-14](#h-14) | [p.2 §5.1](../../tests/fixtures/pbc_spec.pdf#page=2) |
 
 ## 17. Learning Path
 

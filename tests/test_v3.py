@@ -249,7 +249,8 @@ def test_impact_walkthrough_and_scenarios(tmp_path):
     sc = list(csv.DictReader((out / "scenarios.csv").open(encoding="utf-8")))
     kinds = {r["Kind"] for r in sc}
     assert {"Configuration change during operation", "Unexpected input in a state", "Competing events in one cycle",
-            "Error injection", "Hardware/software race", "Boundary", "Reset", "Handshake stress"} <= kinds
+            "Error condition", "Transition coverage", "Register access", "Hardware/software race", "Boundary", "Reset",
+            "Handshake stress"} <= kinds
     assert any("Fill to 15, 16 and 17 packets" in r["Scenario"] and "STATUS.COUNT" in r["Scenario"] for r in sc)
     assert not any("CTRL.FLUSH" in r["Scenario"] for r in sc if r["Kind"] == "Hardware/software race")
 

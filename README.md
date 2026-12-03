@@ -223,7 +223,9 @@ Most verification misses come from things the spec never says. Spec2MD looks for
   - signals or fields that appear only in a table and are never described;
   - outputs without reset values, reset type, reset in the middle of an operation;
   - more than one clock with no clock-domain crossing described;
-  - text where the spec itself says something is not decided.
+  - text where the spec itself says something is not decided;
+  - an event described in some states but not in others (for example SRET described in HS-mode and
+    M-mode but not in VS-mode): each such hole is a feature the test plan could miss.
 
 **By the model (optional):** while reading each section it also returns dependencies, priorities and
 error handling, checked against the cited lines like everything else. Then one small cross-check call
@@ -231,6 +233,10 @@ error handling, checked against the cited lines like everything else. Then one s
 facts from different sections are combined, such as a register write during a busy state.
 
 Everything lands in the guide's **Hidden Information & Open Questions** section, grouped by category.
+It starts with **Read these first**: the ten findings most likely to change the test plan, ranked by
+severity and then by kind (undecided behaviour, contradictions, priorities, events with no rule in some
+states, errors, reset). Findings about the tool's own reading of the spec (a table that looks truncated)
+are kept apart as "extraction", so they don't crowd out real spec gaps; near-identical findings are merged.
 Each finding has a severity, why it matters for verification, the question to ask the spec owner,
 the scenarios it points to (for example: make two competing conditions true in the same cycle) and
 the spec page. `hidden_info.csv` has the same rows plus empty Answer and Status columns, so you can
@@ -253,10 +259,22 @@ All of this is worked out by code from the extracted facts (0 tokens):
   to the open questions that touch that step.
 - **Verification scenarios hidden in the spec** (`scenarios.csv`), each with why it is hidden and the
   open questions that decide its expected result:
-  configuration change in the middle of an operation, unexpected input in a state, competing events
-  in one cycle, each error in each state, hardware/software races on status fields, boundaries
-  (capacities and counters, wide inputs), reset in every state, handshake stress, aborting the main
-  flow at each step.
+  - **transition coverage:** one directed test per transition, with the fields its event writes even
+    when those are described in other sections ("trap into HS-mode sets hstatus.SPV");
+  - **events in undescribed states**, and unexpected inputs in a state;
+  - **error conditions:** make each error happen, then make each part of its condition false in turn
+    (positive and negative tests);
+  - **priorities:** pairwise rules that form an order (A > B, B > C, …) become one "all at once,
+    expect this order" test;
+  - **implementation choices:** whatever the spec leaves to the implementation becomes a
+    configuration to test;
+  - **register access:** reset values, read-back, read-only, reserved and WARL fields;
+  - configuration change in the middle of an operation, competing events, hardware/software races on
+    status fields, boundaries (capacities, counters, wide inputs), reset in every state, handshake
+    stress, aborting the main flow at each step.
+
+  Wording follows the kind of spec: hardware IP with ports or waveforms is tested cycle by cycle;
+  architectural specs (instruction sets, CSRs, privilege modes) instruction by instruction.
 - **More checks:** when a register write takes effect, whether counters wrap or saturate, and
   interrupts with no mask or enable.
 

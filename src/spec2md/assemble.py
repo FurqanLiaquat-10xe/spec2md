@@ -29,12 +29,6 @@ SECTIONS = ["5-Minute TL;DR", "Glossary", "Design Intent", "External Interface",
 SEV_ORDER = {"high": 0, "medium": 1, "low": 2}
 
 
-def _short(key: str) -> str:
-    """'Hypervisor status register (hstatus).VTSR' or 'hvip (standard bits 15:0).VSEIP' -> 'hstatus.VTSR' / 'hvip.VSEIP'."""
-    m = re.match(r"^(?:.*\(([a-z][a-z0-9]{2,})\)[^.]*|([a-z][a-z0-9]{2,}) \([^)]*\))(\..+)?$", key)
-    return f"{m.group(1) or m.group(2)}{m.group(3) or ''}" if m else key
-
-
 def anchor(i: int, title: str) -> str:
     return f"#{i}-" + re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
 
@@ -343,12 +337,12 @@ def build(doc: SpecDoc, facts: dict, out: Path, spec: Path, meta: dict, do_anima
     rels = facts.get("relations", [])
     kinds = facts.get("entity_kinds", {})
     # "Hypervisor status register (hstatus).VTSR" -> "hstatus.VTSR": long register names crowd figures and tables
-    longs = sorted((k for k in kinds if _short(k) != k), key=len, reverse=True)
+    longs = sorted((k for k in kinds if INS.short_name(k) != k), key=len, reverse=True)
 
     def sh(text) -> str:
         text = str(text or "")
         for k in longs:
-            text = text.replace(k, _short(k))
+            text = text.replace(k, INS.short_name(k))
         return text
 
     def rows(xs):
@@ -487,6 +481,12 @@ def build(doc: SpecDoc, facts: dict, out: Path, spec: Path, meta: dict, do_anima
             "(opens in Excel or Google Sheets).", "")
         if any(g.get("answer") for g in gaps):
             W.w("Answers recorded in `hidden_info.csv` are shown with each finding; answered findings are listed last in their category.", "")
+        top = INS.must_know(gaps)
+        if top:
+            W.w("### Read these first", "",
+                "The findings most likely to change the test plan or hide a feature to test: undecided behaviour, "
+                "contradictions, priorities, events with no rule in some states, error handling and reset.", "",
+                *[f"{i}. [{g['id']}](#{g['id'].lower()}) ({g['sev']}, {g['cat']}): {esc(g['t'])}" for i, g in enumerate(top, 1)], "")
         W.w("| Category | High | Medium | Low |", "|---|---|---|---|",
             *[f"| [{c}](#{_slug('hidden-' + c)}) | {sum(g['sev'] == 'high' for g in gs)} | {sum(g['sev'] == 'medium' for g in gs)} | "
               f"{sum(g['sev'] == 'low' for g in gs)} |" for c, gs in cats.items()], "")

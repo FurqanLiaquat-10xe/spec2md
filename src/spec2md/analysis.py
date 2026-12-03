@@ -440,15 +440,26 @@ def gap_checks(doc: SpecDoc, facts: dict) -> None:
                 _say(facts, "interrupt", "medium", f"Whether `{s['n']}` is level or pulse is not stated.", f"Is {s['n']} level-sensitive or a pulse?", s["s"], [s["n"]])
     # G14: errors
     errs = facts.get("errors", [])
+    missing: dict[str, list] = defaultdict(list)
     for e in errs:
         # Reported as an exception/trap: taking the trap is the response, there is no error state to clear.
         trap = re.search(r"\b(exception|trap|fault)\b", f"{e['n']} {e.get('report') or ''}", re.I)
-        for part, q in (("report", "How is software told about it (status bit, interrupt)?"),
-                        ("clear", "How is it cleared?"), ("recover", "How does the design recover?")):
+        for part in ("report", "clear", "recover"):
             if not e.get(part) and not (part == "report" and e["kind"] in ("status field", "signal")) \
                     and not (trap and part in ("clear", "recover")):
-                _say(facts, "error", "high" if part != "report" else "medium", f"Error `{e['n']}`: {part} is not described.",
-                     f"{e['n']}: {q}", e.get("s", [])[:1], [e["n"]])
+                missing[part].append(e)
+    ask = {"report": "How is software told about it (status bit, interrupt)?", "clear": "How is it cleared?",
+           "recover": "How does the design recover?"}
+    for part, es in missing.items():
+        sev = "high" if part != "report" else "medium"
+        if len(es) <= 3:
+            for e in es:
+                _say(facts, "error", sev, f"Error `{e['n']}`: {part} is not described.", f"{e['n']}: {ask[part]}", e.get("s", [])[:1], [e["n"]])
+        else:  # many errors missing the same thing: usually one shared rule the spec states elsewhere, or never
+            _say(facts, "error", sev, f"For {len(es)} errors, how each is {'reported' if part == 'report' else part + 'ed' if part == 'clear' else 'recovered from'} "
+                 f"is not described: " + ", ".join(f"`{e['n']}`" for e in es[:8]) + (" …" if len(es) > 8 else "") + ".",
+                 f"Is there one {part} rule for all of these (for example write-1-to-clear of a shared error field), or does each differ?",
+                 [i for e in es[:3] for i in e.get("s", [])[:1]], [e["n"] for e in es])
     if len(errs) >= 2 and not re.search(r"priority|precedence|simultaneous|same cycle|at the same time", alltext, re.I):
         names_ = ", ".join(e["n"] for e in errs[:4])
         _say(facts, "priority", "high", f"Several error conditions exist ({names_}); priority when more than one happens at once is not stated.",
@@ -557,11 +568,19 @@ IMPACT = {
     "consistency": ("Facts from different sections do not fit together; the RTL will follow one of them.",
                     "Combine the conditions from both sections in one scenario."),
 }
+IMPACT["extraction"] = ("The tool may have misread this part of the spec; findings and diagrams built on it can be wrong.",
+                        "Check the cited page against the guide before relying on it.")
 DEFAULT_IMPACT = ("An unstated behaviour means the expected result is a guess.", "Ask, then add the scenario that exercises it.")
+
+
+# A finding about the tool's own reading of the spec, not about the spec: kept, but apart and low.
+EXTRACTION_RX = re.compile(r"\bas extracted\b|\btruncated\b|\bgarbled\b|\bextraction\b|\bparsed (table|text)\b", re.I)
 
 
 def enrich(gaps: list[dict]) -> None:
     for g in gaps:
+        if EXTRACTION_RX.search(g["t"]):
+            g["cat"], g["sev"] = "extraction", "low"
         why, scen = IMPACT.get(g["cat"], DEFAULT_IMPACT)
         g.setdefault("why", why)
         g.setdefault("scen", scen)
