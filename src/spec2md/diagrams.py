@@ -860,7 +860,9 @@ def register(reg: dict) -> Scene:
                         sc.line([(x + k, y + CH), (x + k + 8, y)], "#cfd4da", 1)
                 else:
                     sc.rect(x, y, w, CH, fill=tint(c, 0.78), stroke=c, sw=1.6)
-                sc.text(x + w / 2, y + CH / 2 + 2, _fit(f.get("n", ""), w - 8, 11.5, True), 11.5, INK, "middle", bold=True)
+                nm = f.get("n", "")  # one-bit fields: shrink the name (down to 8 pt) before cutting it
+                sz = next((z for z in (11.5, 10, 9, 8) if text_w(nm, z, True) <= w - 4), 8)
+                sc.text(x + w / 2, y + CH / 2 + 2, _fit(nm, w - 4, sz, True), sz, INK, "middle", bold=True)
                 if f.get("acc"):
                     sc.text(x + w / 2, y + CH - 7, _fit(f["acc"], w - 6, 9), 9, MUTED, "middle")
                 if f.get("rst") not in (None, "") and f["lsb"] == hi_bit - j:

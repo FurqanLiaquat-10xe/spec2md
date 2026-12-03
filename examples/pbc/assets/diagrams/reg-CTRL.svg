@@ -185,7 +185,7 @@
 <text x="290.0" y="201.0" font-size="9" fill="#6b7280" text-anchor="middle">RO</text>
 <text x="290.0" y="223.0" font-size="9.5" fill="#6b7280" text-anchor="middle">reset 0</text>
 <rect x="556.0" y="162.0" width="38.0" height="46.0" rx="0" fill="#f6dcc7" stroke="#d55e00" stroke-width="1.6"></rect>
-<text x="575.0" y="187.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold">FL…</text>
+<text x="575.0" y="187.0" font-size="9" fill="#1f2937" text-anchor="middle" font-weight="bold">FLUSH</text>
 <text x="575.0" y="201.0" font-size="9" fill="#6b7280" text-anchor="middle">W1C</text>
 <text x="575.0" y="223.0" font-size="9.5" fill="#6b7280" text-anchor="middle">=0</text>
 <rect x="594.0" y="162.0" width="38.0" height="46.0" rx="0" fill="#c7e0ee" stroke="#0072b2" stroke-width="1.6"></rect>

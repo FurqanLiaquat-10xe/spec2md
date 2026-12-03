@@ -24,6 +24,59 @@ diagram cycle by cycle.
 
 See [`examples/pbc/SPEC_GUIDE.md`](examples/pbc/SPEC_GUIDE.md) for a generated guide.
 
+## Gallery
+
+Real output from this version on two public RISC-V specs. Each image comes from one `spec2md convert ... --animate` run.
+
+### RISC-V Debug spec: Debug Module (chapter 3 and appendix A.3)
+
+**Main transaction through the blocks**, animated step by step:
+
+<img src="docs/images/debug-architecture-flow.gif" alt="Debug Module architecture and data flow, animated" width="100%">
+
+| Hart run control: golden path, animated | Debug Module Interface (DMI) signals |
+|---|---|
+| <img src="docs/images/debug-hart-walkthrough.gif" alt="Hart running/halted walkthrough" width="420"> | <img src="docs/images/debug-interface.svg" alt="DMI interface diagram" width="420"> |
+
+**What sets and clears what:** register fields, signals and hart states, read left to right as cause → effect:
+
+<img src="docs/images/debug-dependencies.svg" alt="Debug Module dependencies" width="100%">
+
+### RISC-V Hypervisor extension (Privileged spec, chapter 15)
+
+**Operation flow through the privilege modes** (HS → VU → VS → M → U), animated:
+
+<img src="docs/images/hypervisor-operation-flow.gif" alt="Privilege-mode operation flow, animated" width="100%">
+
+A dense state machine is drawn as one small figure per event:
+
+| Traps into HS-mode | SRET from HS-mode |
+|---|---|
+| <img src="docs/images/hypervisor-fsm-trap-into-hs-mode.svg" alt="Traps into HS-mode" width="420"> | <img src="docs/images/hypervisor-fsm-sret-from-hs-mode.svg" alt="SRET from HS-mode" width="420"> |
+
+**Dependencies around SRET and traps**, with register fields matched from the spec's prose (`hstatus.SPV`, `vsstatus.SIE`, ...):
+
+<img src="docs/images/hypervisor-dependencies-sret.svg" alt="Dependencies around SRET" width="100%">
+
+**Register bit fields**, read from the spec's register figures:
+
+<img src="docs/images/hypervisor-register-hstatus.svg" alt="hstatus bit fields" width="100%">
+
+### Timing diagrams
+
+Timing diagrams are drawn when the spec describes cycle-level behaviour. The two RISC-V chapters above define no waveforms, so none are drawn for them: spec2md never invents a waveform. The bundled example spec does define one:
+
+| Animated, cycle by cycle | Static |
+|---|---|
+| <img src="examples/pbc/assets/animations/timing-1.gif" alt="Timing diagram, animated" width="420"> | <img src="examples/pbc/assets/diagrams/timing-1.svg" alt="Timing diagram" width="420"> |
+
+The commands used:
+
+```bash
+spec2md convert riscv-debug-specification.pdf --section 3 --section A.3 -p <provider> --animate
+spec2md convert riscv-privileged.pdf --section 15 -p <provider> --animate
+```
+
 ## Install
 
 Needs Python 3.11 or newer.

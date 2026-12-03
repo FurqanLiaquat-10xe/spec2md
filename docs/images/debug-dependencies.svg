@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="922" height="606" viewBox="0 0 922 606" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30.0" y="30.0" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Other dependencies</text>
+<text x="30.0" y="48.0" font-size="10.5" fill="#6b7280" text-anchor="start">left to right: cause → effect; box colour = kind (see legend)</text>
+<polyline points="200.4,183.0 210.7,185.1 221.1,187.2 231.4,189.4 241.8,191.7 252.2,194.1 262.5,196.5 272.9,199.0 283.2,201.6 293.6,204.2 303.9,206.9 314.3,209.7 324.6,212.5 335.0,215.4 345.4,218.4 355.7,221.4 366.1,224.6 376.4,227.7 386.8,231.0 397.1,234.3 407.5,237.7 417.9,241.2 428.2,244.7 438.6,248.3 448.9,252.0" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="448.9,252.0 440.5,252.7 442.8,246.2" fill="#c0392b"/>
+<polyline points="200.4,183.0 210.7,183.2 221.1,183.4 231.4,183.7 241.8,184.1 252.2,184.5 262.5,185.0 272.9,185.6 283.2,186.2 293.6,186.9 303.9,187.7 314.3,188.6 324.6,189.5 335.0,190.5 345.4,191.6 355.7,192.7 366.1,193.9 376.4,195.2 386.8,196.5 397.1,197.9 407.5,199.4 417.9,200.9 428.2,202.6 438.6,204.2 448.9,206.0" fill="none" stroke="#009e73" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="448.9,206.0 440.8,208.1 441.9,201.3" fill="#009e73"/>
+<polyline points="229.2,321.0 238.4,323.1 247.6,325.2 256.7,327.4 265.9,329.7 275.0,332.1 284.2,334.5 293.3,337.0 302.5,339.6 311.6,342.2 320.8,344.9 329.9,347.7 339.1,350.5 348.2,353.4 357.4,356.4 366.5,359.4 375.7,362.6 384.9,365.7 394.0,369.0 403.2,372.3 412.3,375.7 421.5,379.2 430.6,382.7 439.8,386.3 448.9,390.0" fill="none" stroke="#009e73" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="448.9,390.0 440.5,390.3 443.1,384.0" fill="#009e73"/>
+<polyline points="229.2,367.0 238.4,367.2 247.6,367.4 256.7,367.7 265.9,368.1 275.0,368.5 284.2,369.0 293.3,369.6 302.5,370.2 311.6,370.9 320.8,371.7 329.9,372.6 339.1,373.5 348.2,374.5 357.4,375.6 366.5,376.7 375.7,377.9 384.9,379.2 394.0,380.5 403.2,381.9 412.3,383.4 421.5,384.9 430.6,386.6 439.8,388.2 448.9,390.0" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="448.9,390.0 440.7,391.9 442.0,385.2" fill="#c0392b"/>
+<polyline points="240.1,413.0 248.4,413.2 256.8,413.4 265.1,413.7 273.5,414.1 281.9,414.5 290.2,415.0 298.6,415.6 306.9,416.2 315.3,416.9 323.6,417.7 332.0,418.6 340.3,419.5 348.7,420.5 357.1,421.6 365.4,422.7 373.8,423.9 382.1,425.2 390.5,426.5 398.8,427.9 407.2,429.4 415.5,430.9 423.9,432.6 432.3,434.2 440.6,436.0" fill="none" stroke="#009e73" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440.6,436.0 432.4,437.8 433.8,431.1" fill="#009e73"/>
+<polyline points="240.1,459.0 248.4,457.2 256.8,455.6 265.1,453.9 273.5,452.4 281.9,450.9 290.2,449.5 298.6,448.2 306.9,446.9 315.3,445.7 323.6,444.6 332.0,443.5 340.3,442.5 348.7,441.6 357.1,440.7 365.4,439.9 373.8,439.2 382.1,438.6 390.5,438.0 398.8,437.5 407.2,437.1 415.5,436.7 423.9,436.4 432.3,436.2 440.6,436.0" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440.6,436.0 433.0,439.6 432.9,432.7" fill="#c0392b"/>
+<polyline points="211.2,137.0 220.3,137.2 229.4,137.4 238.5,137.7 247.6,138.1 256.7,138.5 265.8,139.0 275.0,139.6 284.1,140.2 293.2,140.9 302.3,141.7 311.4,142.6 320.5,143.5 329.6,144.5 338.7,145.6 347.8,146.7 356.9,147.9 366.0,149.2 375.1,150.5 384.2,151.9 393.4,153.4 402.5,154.9 411.6,156.6 420.7,158.2 429.8,160.0" fill="none" stroke="#009e73" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<polygon points="429.8,160.0 423.1,161.6 424.2,156.1" fill="#009e73"/>
+<polyline points="564.1,160.0 571.8,165.0 579.6,170.0 587.3,175.1 595.1,180.2 602.8,185.5 610.6,190.8 618.3,196.1 626.1,201.6 633.8,207.1 641.6,212.6 649.4,218.3 657.1,224.0 664.9,229.8 672.6,235.6 680.4,241.6 688.1,247.6 695.9,253.6 703.6,259.8 711.4,266.0 719.1,272.2 726.9,278.6 734.6,285.0 742.4,291.5 750.2,298.0" fill="none" stroke="#009e73" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<polygon points="750.2,298.0 743.6,296.1 747.2,291.8" fill="#009e73"/>
+<polyline points="229.2,229.0 238.4,231.1 247.6,233.2 256.7,235.4 265.9,237.7 275.0,240.1 284.2,242.5 293.3,245.0 302.5,247.6 311.6,250.2 320.8,252.9 329.9,255.7 339.1,258.5 348.2,261.4 357.4,264.4 366.5,267.4 375.7,270.6 384.9,273.7 394.0,277.0 403.2,280.3 412.3,283.7 421.5,287.2 430.6,290.7 439.8,294.3 448.9,298.0" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="448.9,298.0 440.5,298.3 443.1,292.0" fill="#c0392b"/>
+<polyline points="184.8,275.0 193.5,277.1 202.2,279.2 210.9,281.4 219.7,283.7 228.4,286.1 237.1,288.5 245.8,291.0 254.5,293.6 263.2,296.2 271.9,298.9 280.6,301.7 289.3,304.5 298.0,307.4 306.7,310.4 315.4,313.4 324.1,316.6 332.8,319.7 341.5,323.0 350.2,326.3 358.9,329.7 367.6,333.2 376.3,336.7 385.0,340.3 393.7,344.0" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="393.7,344.0 385.3,344.2 388.0,337.9" fill="#c0392b"/>
+<polyline points="243.7,505.0 252.2,503.2 260.8,501.6 269.3,499.9 277.9,498.4 286.4,496.9 295.0,495.5 303.5,494.2 312.1,492.9 320.7,491.7 329.2,490.6 337.8,489.5 346.3,488.5 354.9,487.6 363.4,486.7 372.0,485.9 380.5,485.2 389.1,484.6 397.6,484.0 406.2,483.5 414.7,483.1 423.3,482.7 431.8,482.4 440.4,482.2 448.9,482.0" fill="none" stroke="#009e73" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="448.9,482.0 441.3,485.6 441.2,478.7" fill="#009e73"/>
+<polyline points="184.8,91.0 195.8,91.2 206.9,91.4 217.9,91.7 228.9,92.1 239.9,92.5 250.9,93.0 261.9,93.6 272.9,94.2 283.9,94.9 294.9,95.7 305.9,96.6 316.9,97.5 327.9,98.5 338.9,99.6 349.9,100.7 360.9,101.9 371.9,103.2 382.9,104.5 393.9,105.9 404.9,107.4 415.9,108.9 426.9,110.6 437.9,112.2 448.9,114.0" fill="none" stroke="#d55e00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="448.9,114.0 440.8,116.2 441.9,109.4" fill="#d55e00"/>
+<rect x="88.8" y="76.0" width="96.0" height="30.0" rx="6" fill="#dbebf4" stroke="#0072b2" stroke-width="1.8"></rect>
+<text x="136.8" y="95.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">REQ_VALID</text>
+<rect x="448.9" y="99.0" width="96.0" height="30.0" rx="6" fill="#dbf1eb" stroke="#009e73" stroke-width="1.8"></rect>
+<text x="496.9" y="118.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">REQ_READY</text>
+<rect x="44.4" y="214.0" width="184.8" height="30.0" rx="6" fill="#f9e8db" stroke="#d55e00" stroke-width="1.8"></rect>
+<text x="136.8" y="233.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">dmcontrol.ackhavereset</text>
+<rect x="44.4" y="306.0" width="184.8" height="30.0" rx="6" fill="#f9e8db" stroke="#d55e00" stroke-width="1.8"></rect>
+<text x="136.8" y="325.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">dmcontrol.setkeepalive</text>
+<rect x="44.4" y="352.0" width="184.8" height="30.0" rx="6" fill="#f9e8db" stroke="#d55e00" stroke-width="1.8"></rect>
+<text x="136.8" y="371.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">dmcontrol.clrkeepalive</text>
+<rect x="33.6" y="398.0" width="206.5" height="30.0" rx="6" fill="#f9e8db" stroke="#d55e00" stroke-width="1.8"></rect>
+<text x="136.8" y="417.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">dmcontrol.setresethaltreq</text>
+<rect x="33.6" y="444.0" width="206.5" height="30.0" rx="6" fill="#f9e8db" stroke="#d55e00" stroke-width="1.8"></rect>
+<text x="136.8" y="463.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">dmcontrol.clrresethaltreq</text>
+<rect x="429.8" y="145.0" width="134.3" height="30.0" rx="6" fill="#f9e8db" stroke="#d55e00" stroke-width="1.8"></rect>
+<text x="496.9" y="164.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">abstractcs.busy</text>
+<rect x="62.5" y="122.0" width="148.7" height="30.0" rx="6" fill="#f9e8db" stroke="#d55e00" stroke-width="1.8"></rect>
+<text x="136.8" y="141.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">abstractcs.cmderr</text>
+<rect x="750.2" y="283.0" width="141.5" height="30.0" rx="6" fill="#f9e8db" stroke="#d55e00" stroke-width="1.8"></rect>
+<text x="820.9" y="302.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">sbcs.sbbusyerror</text>
+<rect x="448.9" y="191.0" width="96.0" height="30.0" rx="6" fill="#dbf1f3" stroke="#0098a6" stroke-width="1.8"></rect>
+<text x="496.9" y="210.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">running</text>
+<rect x="448.9" y="237.0" width="96.0" height="30.0" rx="6" fill="#dbf1f3" stroke="#0098a6" stroke-width="1.8"></rect>
+<text x="496.9" y="256.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">halted</text>
+<rect x="448.9" y="283.0" width="96.0" height="30.0" rx="6" fill="#e8eaec" stroke="#5b6675" stroke-width="1.8"></rect>
+<text x="496.9" y="302.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">havereset</text>
+<rect x="73.3" y="168.0" width="127.1" height="30.0" rx="6" fill="#e8eaec" stroke="#5b6675" stroke-width="1.8"></rect>
+<text x="136.8" y="187.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">resume request</text>
+<rect x="88.8" y="260.0" width="96.0" height="30.0" rx="6" fill="#e8eaec" stroke="#5b6675" stroke-width="1.8"></rect>
+<text x="136.8" y="279.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">DM reset</text>
+<rect x="393.7" y="329.0" width="206.5" height="30.0" rx="6" fill="#e8eaec" stroke="#5b6675" stroke-width="1.8"></rect>
+<text x="496.9" y="348.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">halt-on-reset request bit</text>
+<rect x="448.9" y="375.0" width="96.0" height="30.0" rx="6" fill="#e8eaec" stroke="#5b6675" stroke-width="1.8"></rect>
+<text x="496.9" y="394.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">keepalive</text>
+<rect x="440.6" y="421.0" width="112.6" height="30.0" rx="6" fill="#e8eaec" stroke="#5b6675" stroke-width="1.8"></rect>
+<text x="496.9" y="440.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">resethaltreq</text>
+<rect x="30.0" y="490.0" width="213.7" height="30.0" rx="6" fill="#e8eaec" stroke="#5b6675" stroke-width="1.8"></rect>
+<text x="136.8" y="509.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">successful system bus read</text>
+<rect x="448.9" y="467.0" width="96.0" height="30.0" rx="6" fill="#e8eaec" stroke="#5b6675" stroke-width="1.8"></rect>
+<text x="496.9" y="486.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">sbdata</text>
+<rect x="308.0" y="203.7" width="35.9" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="325.9" y="216.2" font-size="9.5" fill="#c0392b" text-anchor="middle">clears</text>
+<rect x="311.9" y="180.4" width="26.5" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="325.1" y="192.9" font-size="9.5" fill="#009e73" text-anchor="middle">sets</text>
+<rect x="327.3" y="341.8" width="26.5" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="340.5" y="354.3" font-size="9.5" fill="#009e73" text-anchor="middle">sets</text>
+<rect x="321.7" y="364.4" width="35.9" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="339.6" y="376.9" font-size="9.5" fill="#c0392b" text-anchor="middle">clears</text>
+<rect x="327.7" y="410.4" width="26.5" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="340.9" y="422.9" font-size="9.5" fill="#009e73" text-anchor="middle">sets</text>
+<rect x="321.8" y="433.4" width="35.9" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="339.8" y="445.9" font-size="9.5" fill="#c0392b" text-anchor="middle">clears</text>
+<rect x="307.8" y="134.4" width="26.5" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="321.0" y="146.9" font-size="9.5" fill="#009e73" text-anchor="middle">sets</text>
+<rect x="646.3" y="216.7" width="26.5" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="659.5" y="229.1" font-size="9.5" fill="#009e73" text-anchor="middle">sets</text>
+<rect x="322.6" y="249.8" width="35.9" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="340.5" y="262.3" font-size="9.5" fill="#c0392b" text-anchor="middle">clears</text>
+<rect x="272.8" y="295.9" width="35.9" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="290.8" y="308.3" font-size="9.5" fill="#c0392b" text-anchor="middle">clears</text>
+<rect x="332.5" y="479.4" width="26.5" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="345.8" y="491.9" font-size="9.5" fill="#009e73" text-anchor="middle">sets</text>
+<rect x="293.9" y="88.4" width="46.8" height="14.5" rx="3" fill="#ffffff"></rect>
+<text x="317.3" y="100.9" font-size="9.5" fill="#d55e00" text-anchor="middle">requires</text>
+<rect x="30.0" y="578.0" width="16.0" height="12.0" rx="3" fill="#dbebf4" stroke="#0072b2" stroke-width="1.0"></rect>
+<text x="52.0" y="588.0" font-size="10.5" fill="#6b7280" text-anchor="start">input signal</text>
+<rect x="122.5" y="578.0" width="16.0" height="12.0" rx="3" fill="#dbf1f3" stroke="#0098a6" stroke-width="1.0"></rect>
+<text x="144.5" y="588.0" font-size="10.5" fill="#6b7280" text-anchor="start">FSM state</text>
+<rect x="205.5" y="578.0" width="16.0" height="12.0" rx="3" fill="#e8eaec" stroke="#5b6675" stroke-width="1.0"></rect>
+<text x="227.5" y="588.0" font-size="10.5" fill="#6b7280" text-anchor="start">event</text>
+<rect x="268.0" y="578.0" width="16.0" height="12.0" rx="3" fill="#f9e8db" stroke="#d55e00" stroke-width="1.0"></rect>
+<text x="290.0" y="588.0" font-size="10.5" fill="#6b7280" text-anchor="start">status field</text>
+<rect x="357.5" y="578.0" width="16.0" height="12.0" rx="3" fill="#dbf1eb" stroke="#009e73" stroke-width="1.0"></rect>
+<text x="379.5" y="588.0" font-size="10.5" fill="#6b7280" text-anchor="start">output signal</text>
+<polyline points="467.2,584.0 497.2,584.0" fill="none" stroke="#a0a8b3" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<polygon points="497.2,584.0 491.0,586.8 491.0,581.2" fill="#a0a8b3"/>
+<text x="503.2" y="588.0" font-size="10.5" fill="#6b7280" text-anchor="start">inferred from co-mention (check)</text>
+</svg>

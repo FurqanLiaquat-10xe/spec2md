@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="532" height="326" viewBox="0 0 532 326" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="120.0" y="28.0" width="300.0" height="248.0" rx="10" fill="#e9edf2"></rect>
+<rect x="116.0" y="24.0" width="300.0" height="248.0" rx="10" fill="#ffffff" stroke="#1f2937" stroke-width="2"></rect>
+<text x="266.0" y="54.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">The RISC-V Debug</text>
+<text x="266.0" y="72.0" font-size="11" fill="#6b7280" text-anchor="middle">5 inputs · 4 outputs/bidirectional</text>
+<rect x="116.0" y="90.0" width="5.0" height="104.0" rx="0" fill="#0072b2"></rect>
+<text x="130.0" y="103.0" font-size="9.5" fill="#0072b2" text-anchor="start" font-weight="bold">REQ_* SIGNALS</text>
+<rect x="116.0" y="110.0" width="160.0" height="22.0" rx="0" fill="none"><title>REQ_VALID: Indicates that a valid request is pending (driven by DTM)</title></rect>
+<polyline points="24.0,121.0 116.0,121.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,121.0 109.1,124.1 109.1,117.9" fill="#0072b2"/>
+<text x="130.0" y="125.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">REQ_VALID</text>
+<rect x="116.0" y="132.0" width="160.0" height="22.0" rx="0" fill="none"><title>REQ_ADDRESS: Requested address (driven by DTM)</title></rect>
+<polyline points="24.0,143.0 116.0,143.0" fill="none" stroke="#0072b2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,143.0 107.9,146.6 107.9,139.4" fill="#0072b2"/>
+<text x="130.0" y="147.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">REQ_ADDRESS</text>
+<polyline points="65.0,149.0 75.0,137.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="70.0" y="137.0" font-size="9.5" fill="#0072b2" text-anchor="middle" font-weight="bold">abits</text>
+<rect x="116.0" y="154.0" width="160.0" height="22.0" rx="0" fill="none"><title>REQ_DATA: Requested data (driven by DTM)</title></rect>
+<polyline points="24.0,165.0 116.0,165.0" fill="none" stroke="#0072b2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,165.0 107.9,168.6 107.9,161.4" fill="#0072b2"/>
+<text x="130.0" y="169.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">REQ_DATA</text>
+<polyline points="65.0,171.0 75.0,159.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="70.0" y="159.0" font-size="9.5" fill="#0072b2" text-anchor="middle" font-weight="bold">32</text>
+<rect x="116.0" y="176.0" width="160.0" height="22.0" rx="0" fill="none"><title>REQ_OP: Same meaning as the op field (driven by DTM)</title></rect>
+<polyline points="24.0,187.0 116.0,187.0" fill="none" stroke="#0072b2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,187.0 107.9,190.6 107.9,183.4" fill="#0072b2"/>
+<text x="130.0" y="191.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">REQ_OP</text>
+<polyline points="65.0,193.0 75.0,181.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="70.0" y="181.0" font-size="9.5" fill="#0072b2" text-anchor="middle" font-weight="bold">2</text>
+<rect x="116.0" y="208.0" width="5.0" height="38.0" rx="0" fill="#009e73"></rect>
+<text x="130.0" y="221.0" font-size="9.5" fill="#009e73" text-anchor="start" font-weight="bold">RSP_* SIGNALS</text>
+<rect x="116.0" y="228.0" width="160.0" height="22.0" rx="0" fill="none"><title>RSP_READY: Indicates that the DTM is able to process a respond (driven by DTM)</title></rect>
+<polyline points="24.0,239.0 116.0,239.0" fill="none" stroke="#009e73" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,239.0 109.1,242.1 109.1,235.9" fill="#009e73"/>
+<text x="130.0" y="243.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">RSP_READY</text>
+<rect x="411.0" y="90.0" width="5.0" height="38.0" rx="0" fill="#0072b2"></rect>
+<text x="402.0" y="103.0" font-size="9.5" fill="#0072b2" text-anchor="end" font-weight="bold">REQ_* SIGNALS</text>
+<rect x="256.0" y="110.0" width="160.0" height="22.0" rx="0" fill="none"><title>REQ_READY: Indicates that the DM is able to process a request (driven by DM)</title></rect>
+<polyline points="416.0,121.0 508.0,121.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="508.0,121.0 501.1,124.1 501.1,117.9" fill="#0072b2"/>
+<text x="402.0" y="125.0" font-size="11.5" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">REQ_READY</text>
+<rect x="411.0" y="142.0" width="5.0" height="82.0" rx="0" fill="#009e73"></rect>
+<text x="402.0" y="155.0" font-size="9.5" fill="#009e73" text-anchor="end" font-weight="bold">RSP_* SIGNALS</text>
+<rect x="256.0" y="162.0" width="160.0" height="22.0" rx="0" fill="none"><title>RSP_VALID: Indicates that a valid respond is pending (driven by DM)</title></rect>
+<polyline points="416.0,173.0 508.0,173.0" fill="none" stroke="#009e73" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="508.0,173.0 501.1,176.1 501.1,169.9" fill="#009e73"/>
+<text x="402.0" y="177.0" font-size="11.5" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">RSP_VALID</text>
+<rect x="256.0" y="184.0" width="160.0" height="22.0" rx="0" fill="none"><title>RSP_DATA: Response data (driven by DM)</title></rect>
+<polyline points="416.0,195.0 508.0,195.0" fill="none" stroke="#009e73" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="508.0,195.0 499.9,198.6 499.9,191.4" fill="#009e73"/>
+<text x="402.0" y="199.0" font-size="11.5" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">RSP_DATA</text>
+<polyline points="457.0,201.0 467.0,189.0" fill="none" stroke="#009e73" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="462.0" y="189.0" font-size="9.5" fill="#009e73" text-anchor="middle" font-weight="bold">32</text>
+<rect x="256.0" y="206.0" width="160.0" height="22.0" rx="0" fill="none"><title>RSP_OP: Same meaning as the op field (driven by DM)</title></rect>
+<polyline points="416.0,217.0 508.0,217.0" fill="none" stroke="#009e73" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="508.0,217.0 499.9,220.6 499.9,213.4" fill="#009e73"/>
+<text x="402.0" y="221.0" font-size="11.5" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">RSP_OP</text>
+<polyline points="457.0,223.0 467.0,211.0" fill="none" stroke="#009e73" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="462.0" y="211.0" font-size="9.5" fill="#009e73" text-anchor="middle" font-weight="bold">2</text>
+<rect x="24.0" y="289.0" width="14.0" height="10.0" rx="2" fill="#0072b2"></rect>
+<text x="44.0" y="298.0" font-size="10.5" fill="#6b7280" text-anchor="start">req_* signals</text>
+<rect x="145.0" y="289.0" width="14.0" height="10.0" rx="2" fill="#009e73"></rect>
+<text x="165.0" y="298.0" font-size="10.5" fill="#6b7280" text-anchor="start">rsp_* signals</text>
+</svg>

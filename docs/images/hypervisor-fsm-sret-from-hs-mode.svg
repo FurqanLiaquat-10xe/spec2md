@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="572" height="432" viewBox="0 0 572 432" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Privilege modes: SRET from HS-mode</text>
+<text x="24.0" y="50.0" font-size="11" fill="#6b7280" text-anchor="start">reset state: not stated   ·   p.157 §15.1, p.158 §15.1</text>
+<polyline points="186.0,219.0 194.3,223.3 202.7,227.7 211.0,232.0 219.3,236.3 227.7,240.7 236.0,245.0 244.3,249.3 252.7,253.7 261.0,258.0 269.3,262.3 277.7,266.7 286.0,271.0 294.3,275.3 302.7,279.7 311.0,284.0 319.3,288.3 327.7,292.7 336.0,297.0 344.3,301.3 352.7,305.7 361.0,310.0 369.3,314.3 377.7,318.7 386.0,323.0" fill="none" stroke="#8a94a3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="386.0,323.0 378.7,322.6 381.5,317.3" fill="#8a94a3"/>
+<polyline points="186.0,219.0 194.3,214.7 202.7,210.3 211.0,206.0 219.3,201.7 227.7,197.3 236.0,193.0 244.3,188.7 252.7,184.3 261.0,180.0 269.3,175.7 277.7,171.3 286.0,167.0 294.3,162.7 302.7,158.3 311.0,154.0 319.3,149.7 327.7,145.3 336.0,141.0 344.3,136.7 352.7,132.3 361.0,128.0 369.3,123.7 377.7,119.3 386.0,115.0" fill="none" stroke="#8a94a3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="386.0,115.0 381.5,120.7 378.7,115.4" fill="#8a94a3"/>
+<polyline points="186.0,219.0 194.3,219.0 202.7,219.0 211.0,219.0 219.3,219.0 227.7,219.0 236.0,219.0 244.3,219.0 252.7,219.0 261.0,219.0 269.3,219.0 277.7,219.0 286.0,219.0 294.3,219.0 302.7,219.0 311.0,219.0 319.3,219.0 327.7,219.0 336.0,219.0 344.3,219.0 352.7,219.0 361.0,219.0 369.3,219.0 377.7,219.0 386.0,219.0" fill="none" stroke="#8a94a3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="386.0,219.0 379.3,222.0 379.3,216.0" fill="#8a94a3"/>
+<rect x="241.9" y="282.3" width="168.2" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="326.0" y="295.3" font-size="10" fill="#8a94a3" text-anchor="middle">SRET, when the new privilege …</text>
+<rect x="238.7" y="136.7" width="174.6" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="326.0" y="149.7" font-size="10" fill="#8a94a3" text-anchor="middle">SRET with V=0, hstatus.SPV=0,…</text>
+<rect x="238.7" y="209.5" width="174.6" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="326.0" y="222.5" font-size="10" fill="#8a94a3" text-anchor="middle">SRET with V=0, hstatus.SPV=1,…</text>
+<rect x="73.0" y="199.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="70.0" y="196.0" width="116.0" height="46.0" rx="23.0" fill="#e0eef6" stroke="#0072b2" stroke-width="2"><title>Hypervisor-extended supervisor mode; V=0, nominal S, two-stage translation off</title></rect>
+<text x="128.0" y="224.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">HS-mode</text>
+<rect x="389.0" y="95.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="386.0" y="92.0" width="116.0" height="46.0" rx="23.0" fill="#e0eef6" stroke="#0072b2" stroke-width="2"><title>User mode atop an HS-mode OS; V=0, nominal U, two-stage translation off</title></rect>
+<text x="444.0" y="120.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">U-mode</text>
+<rect x="389.0" y="199.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="386.0" y="196.0" width="116.0" height="46.0" rx="23.0" fill="#e0eef6" stroke="#0072b2" stroke-width="2"><title>Virtual supervisor mode; V=1, nominal S, two-stage translation on</title></rect>
+<text x="444.0" y="224.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">VS-mode</text>
+<rect x="389.0" y="303.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="386.0" y="300.0" width="116.0" height="46.0" rx="23.0" fill="#e0eef6" stroke="#0072b2" stroke-width="2"><title>Virtual user mode atop a VS-mode guest; V=1, nominal U, two-stage translation on</title></rect>
+<text x="444.0" y="328.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">VU-mode</text>
+<rect x="24.0" y="402.0" width="26.0" height="14.0" rx="7" fill="#d1eee6" stroke="#009e73" stroke-width="1.5"></rect>
+<text x="56.0" y="413.0" font-size="10.5" fill="#6b7280" text-anchor="start">reset state</text>
+<rect x="117.8" y="402.0" width="26.0" height="14.0" rx="7" fill="#e0eef6" stroke="#0072b2" stroke-width="1.5"></rect>
+<text x="149.8" y="413.0" font-size="10.5" fill="#6b7280" text-anchor="start">state</text>
+<rect x="183.2" y="402.0" width="26.0" height="14.0" rx="7" fill="#f6e1df" stroke="#c0392b" stroke-width="1.5"></rect>
+<text x="215.2" y="413.0" font-size="10.5" fill="#6b7280" text-anchor="start">error state</text>
+<polyline points="275.9,409.0 305.9,409.0" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="305.9,409.0 297.4,412.8 297.4,405.2" fill="#1f2937"/>
+<text x="311.9" y="413.0" font-size="10.5" fill="#6b7280" text-anchor="start">golden path</text>
+<polyline points="385.9,409.0 415.9,409.0" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="415.9,409.0 409.2,412.0 409.2,406.0" fill="#c0392b"/>
+<text x="421.9" y="413.0" font-size="10.5" fill="#6b7280" text-anchor="start">into error</text>
+</svg>
