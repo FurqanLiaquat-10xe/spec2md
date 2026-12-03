@@ -134,7 +134,7 @@
      "rst": "1",
      "d": "Enable the PBC",
      "s": [
-      37
+      40
      ]
     },
     {
@@ -145,7 +145,7 @@
      "rst": "0",
      "d": "Flush the buffer",
      "s": [
-      38
+      41
      ]
     },
     {
@@ -156,13 +156,13 @@
      "rst": "0",
      "d": "Reserved",
      "s": [
-      39
+      42
      ]
     }
    ],
    "s": [
-    33,
-    36
+    36,
+    39
    ]
   },
   {
@@ -174,13 +174,13 @@
    "fields": [
     {
      "n": "COUNT",
-     "msb": 4,
+     "msb": 3,
      "lsb": 0,
      "acc": "RO",
      "rst": "0",
-     "d": "Packets in buffer",
+     "d": "Number of packets in buffer",
      "s": [
-      42
+      45
      ]
     },
     {
@@ -191,13 +191,13 @@
      "rst": "0",
      "d": "Overflow occurred",
      "s": [
-      43
+      46
      ]
     }
    ],
    "s": [
-    34,
-    41
+    37,
+    44
    ]
   }
  ],
@@ -227,7 +227,7 @@
  "undefined_acronyms": [
   {
    "term": "FSM",
-   "uses": 8,
+   "uses": 9,
    "s": [
     22
    ]
@@ -427,7 +427,7 @@
    "name": "Beat transfer and DMA request",
    "d": "in_ready follows in_valid by one cycle; dma_req 2 cycles after in_last",
    "s": [
-    27
+    28
    ],
    "sig": [
     {
@@ -468,8 +468,8 @@
    "topic": "backpressure",
    "t": "When the buffer is full, in_ready is deasserted and the upstream stalls; in_data must be held stable while in_ready is low.",
    "s": [
-    27,
-    29
+    28,
+    30
    ]
   },
   {
@@ -485,6 +485,13 @@
    "s": [
     25
    ]
+  },
+  {
+   "topic": "reset",
+   "t": "rst_n is an active-low asynchronous reset.",
+   "s": [
+    25
+   ]
   }
  ],
  "issues": [
@@ -494,7 +501,7 @@
    "t": "Behaviour when in_valid drops before in_ready is asserted is not stated.",
    "q": "May the upstream deassert in_valid before in_ready, and is the beat lost?",
    "s": [
-    27
+    28
    ]
   },
   {
@@ -503,7 +510,7 @@
    "t": "Whether partial packets are dropped on overflow is undecided.",
    "q": "On overflow, are partial packets dropped or kept?",
    "s": [
-    29
+    30
    ]
   },
   {
@@ -525,5 +532,1077 @@
    ]
   }
  ],
- "dropped": 1
+ "pending": [],
+ "events": [],
+ "ports": [
+  {
+   "b": "Ingress Unit",
+   "sig": [
+    "in_valid",
+    "in_ready",
+    "in_data",
+    "in_last"
+   ],
+   "s": [
+    22
+   ]
+  },
+  {
+   "b": "Egress Unit",
+   "sig": [
+    "dma_req"
+   ],
+   "s": [
+    22
+   ]
+  }
+ ],
+ "flow": [
+  "Upstream",
+  "Ingress Unit",
+  "Buffer SRAM",
+  "Egress Unit",
+  "DMA engine"
+ ],
+ "dropped": 1,
+ "model_rel": [
+  {
+   "a": "in_valid",
+   "r": "precedes",
+   "b": "in_ready",
+   "cyc": "1",
+   "when": "in_valid asserted",
+   "s": [
+    28
+   ]
+  },
+  {
+   "a": "in_last",
+   "r": "precedes",
+   "b": "dma_req",
+   "cyc": "2",
+   "s": [
+    28
+   ]
+  },
+  {
+   "a": "ERROR",
+   "r": "sets",
+   "b": "STATUS.OVF",
+   "when": "FSM enters ERROR",
+   "s": [
+    26
+   ]
+  },
+  {
+   "a": "ERROR",
+   "r": "sets",
+   "b": "irq_err",
+   "when": "FSM enters ERROR",
+   "s": [
+    26
+   ]
+  },
+  {
+   "a": "CTRL.EN",
+   "r": "enables",
+   "b": "in_ready",
+   "when": "CTRL.EN is 1",
+   "s": [
+    32
+   ]
+  },
+  {
+   "a": "CTRL.FLUSH",
+   "r": "clears",
+   "b": "STATUS.COUNT",
+   "when": "software writes 1",
+   "s": [
+    32
+   ]
+  },
+  {
+   "a": "in_last",
+   "r": "causes",
+   "b": "dma_req",
+   "cyc": "",
+   "s": [
+    28
+   ]
+  }
+ ],
+ "model_prio": [],
+ "model_errors": [
+  {
+   "n": "buffer overflow",
+   "detect": "the buffer overflows while the FSM is in WRITE",
+   "report": "STATUS.OVF, irq_err",
+   "clear": "",
+   "recover": "ERROR is left only by reset",
+   "s": [
+    25,
+    26
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-001",
+   "t": "The control FSM in the Ingress Unit decides when a packet is complete.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "Ingress Unit"
+   ],
+   "s": [
+    22
+   ]
+  },
+  {
+   "id": "REQ-002",
+   "t": "After reset the FSM is in IDLE.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "IDLE"
+   ],
+   "s": [
+    25
+   ]
+  },
+  {
+   "id": "REQ-003",
+   "t": "In IDLE, when in_valid is asserted the FSM goes to WAIT_DATA.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "in_valid",
+    "IDLE",
+    "WAIT_DATA"
+   ],
+   "s": [
+    25
+   ]
+  },
+  {
+   "id": "REQ-004",
+   "t": "In WAIT_DATA, when the buffer has space the FSM goes to WRITE and asserts in_ready.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "in_ready",
+    "WAIT_DATA",
+    "WRITE"
+   ],
+   "s": [
+    25
+   ]
+  },
+  {
+   "id": "REQ-005",
+   "t": "In WRITE, when in_last is high the FSM goes to DONE.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "in_last",
+    "WRITE",
+    "DONE"
+   ],
+   "s": [
+    25
+   ]
+  },
+  {
+   "id": "REQ-006",
+   "t": "From DONE the FSM returns to IDLE in the next cycle.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "IDLE",
+    "DONE"
+   ],
+   "s": [
+    25
+   ]
+  },
+  {
+   "id": "REQ-007",
+   "t": "If the buffer overflows in WRITE, the FSM goes to ERROR and asserts irq_err.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "irq_err",
+    "WRITE",
+    "ERROR"
+   ],
+   "s": [
+    25
+   ]
+  },
+  {
+   "id": "REQ-008",
+   "t": "ERROR is left only by reset.",
+   "k": "MUST",
+   "ents": [
+    "ERROR"
+   ],
+   "s": [
+    25
+   ]
+  },
+  {
+   "id": "REQ-009",
+   "t": "When the FSM enters ERROR, STATUS.OVF is set and irq_err is asserted.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "irq_err",
+    "STATUS.OVF",
+    "ERROR"
+   ],
+   "s": [
+    26
+   ]
+  },
+  {
+   "id": "REQ-010",
+   "t": "A beat is transferred on the rising edge of clk when in_valid and in_ready are both high. in_ready is asserted one cycle after in_valid.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "clk",
+    "in_valid",
+    "in_ready"
+   ],
+   "s": [
+    28
+   ]
+  },
+  {
+   "id": "REQ-011",
+   "t": "While in_ready is low the upstream must hold in_data stable.",
+   "k": "MUST",
+   "ents": [
+    "in_ready",
+    "in_data"
+   ],
+   "s": [
+    28
+   ]
+  },
+  {
+   "id": "REQ-012",
+   "t": "The latency from in_last to dma_req is 2 cycles.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "in_last",
+    "dma_req"
+   ],
+   "s": [
+    28
+   ]
+  },
+  {
+   "id": "REQ-013",
+   "t": "When the buffer is full the PBC deasserts in_ready and the upstream stalls.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "in_ready"
+   ],
+   "s": [
+    30
+   ]
+  },
+  {
+   "id": "REQ-014",
+   "t": "When CTRL.EN is 0 the PBC deasserts in_ready and ignores in_valid.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "in_valid",
+    "in_ready",
+    "CTRL.EN"
+   ],
+   "s": [
+    32
+   ]
+  },
+  {
+   "id": "REQ-015",
+   "t": "Writing 1 to CTRL.FLUSH empties the buffer and clears STATUS.COUNT.",
+   "k": "BEHAVIOR",
+   "ents": [
+    "CTRL.FLUSH",
+    "STATUS.COUNT"
+   ],
+   "s": [
+    32
+   ]
+  },
+  {
+   "id": "REQ-016",
+   "t": "The PBC must not assert dma_req while the buffer is empty.",
+   "k": "MUST",
+   "ents": [
+    "dma_req"
+   ],
+   "s": [
+    32
+   ]
+  }
+ ],
+ "index": {
+  "STATUS": [
+   7,
+   37,
+   43
+  ],
+  "clk": [
+   11,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20,
+   28
+  ],
+  "rst_n": [
+   12
+  ],
+  "in_valid": [
+   13,
+   25,
+   28,
+   32
+  ],
+  "in_ready": [
+   14,
+   25,
+   28,
+   30,
+   32
+  ],
+  "in_data": [
+   15,
+   22,
+   28
+  ],
+  "in_last": [
+   17,
+   25,
+   28
+  ],
+  "dma_req": [
+   18,
+   22,
+   28,
+   32
+  ],
+  "dma_ack": [
+   19
+  ],
+  "irq_err": [
+   20,
+   25,
+   26
+  ],
+  "Ingress Unit": [
+   22
+  ],
+  "Buffer SRAM": [
+   22
+  ],
+  "Egress Unit": [
+   22
+  ],
+  "IDLE": [
+   25
+  ],
+  "WAIT_DATA": [
+   25
+  ],
+  "WRITE": [
+   25
+  ],
+  "DONE": [
+   25
+  ],
+  "ERROR": [
+   25,
+   26
+  ],
+  "STATUS.OVF": [
+   26,
+   46
+  ],
+  "CTRL.EN": [
+   32,
+   40
+  ],
+  "CTRL.FLUSH": [
+   32,
+   41
+  ],
+  "STATUS.COUNT": [
+   32,
+   45
+  ],
+  "CTRL": [
+   36,
+   38
+  ]
+ },
+ "open_text": [
+  {
+   "t": "The spec owner has not decided whether partial packets are dropped on overflow.",
+   "s": [
+    30
+   ]
+  }
+ ],
+ "entity_kinds": {
+  "clk": "input",
+  "rst_n": "input",
+  "in_valid": "input",
+  "in_ready": "output",
+  "in_data": "input",
+  "in_last": "input",
+  "dma_req": "output",
+  "dma_ack": "input",
+  "irq_err": "output",
+  "CTRL": "register",
+  "STATUS": "register",
+  "CTRL.EN": "control",
+  "CTRL.FLUSH": "control",
+  "STATUS.COUNT": "status",
+  "STATUS.OVF": "status",
+  "IDLE": "state",
+  "WAIT_DATA": "state",
+  "WRITE": "state",
+  "DONE": "state",
+  "ERROR": "error",
+  "Ingress Unit": "block",
+  "Buffer SRAM": "block",
+  "Egress Unit": "block"
+ },
+ "relations": [
+  {
+   "a": "in_valid",
+   "r": "precedes",
+   "b": "in_ready",
+   "when": "in_valid asserted",
+   "cyc": "1",
+   "s": [
+    28
+   ],
+   "conf": "high",
+   "src": "model"
+  },
+  {
+   "a": "in_last",
+   "r": "precedes",
+   "b": "dma_req",
+   "when": "",
+   "cyc": "2",
+   "s": [
+    28
+   ],
+   "conf": "high",
+   "src": "model"
+  },
+  {
+   "a": "ERROR",
+   "r": "sets",
+   "b": "STATUS.OVF",
+   "when": "FSM enters ERROR",
+   "cyc": "",
+   "s": [
+    26
+   ],
+   "conf": "high",
+   "src": "model"
+  },
+  {
+   "a": "ERROR",
+   "r": "sets",
+   "b": "irq_err",
+   "when": "FSM enters ERROR",
+   "cyc": "",
+   "s": [
+    26
+   ],
+   "conf": "high",
+   "src": "model"
+  },
+  {
+   "a": "CTRL.EN",
+   "r": "enables",
+   "b": "in_ready",
+   "when": "CTRL.EN is 1",
+   "cyc": "",
+   "s": [
+    32
+   ],
+   "conf": "high",
+   "src": "model"
+  },
+  {
+   "a": "CTRL.FLUSH",
+   "r": "clears",
+   "b": "STATUS.COUNT",
+   "when": "software writes 1",
+   "cyc": "",
+   "s": [
+    32
+   ],
+   "conf": "high",
+   "src": "model"
+  },
+  {
+   "a": "in_valid",
+   "r": "causes",
+   "b": "WAIT_DATA",
+   "when": "in_valid is asserted",
+   "cyc": "",
+   "s": [
+    25
+   ],
+   "conf": "low",
+   "src": "REQ-003"
+  },
+  {
+   "a": "WRITE",
+   "r": "sets",
+   "b": "in_ready",
+   "when": "",
+   "cyc": "",
+   "s": [
+    25
+   ],
+   "conf": "low",
+   "src": "REQ-004"
+  },
+  {
+   "a": "in_last",
+   "r": "causes",
+   "b": "DONE",
+   "when": "in_last is high",
+   "cyc": "",
+   "s": [
+    25
+   ],
+   "conf": "low",
+   "src": "REQ-005"
+  }
+ ],
+ "errors": [
+  {
+   "n": "buffer overflow",
+   "kind": "condition",
+   "s": [
+    25,
+    26
+   ],
+   "detect": "the buffer overflows while the FSM is in WRITE",
+   "report": "STATUS.OVF, irq_err",
+   "recover": "ERROR is left only by reset"
+  }
+ ],
+ "gaps": [
+  {
+   "cat": "register",
+   "sev": "high",
+   "t": "`CTRL.FLUSH` is marked W1C (write-1-to-clear a status bit) but the text uses it as a command (“Writing 1 to CTRL.FLUSH empties the buffer and clears”). The access type may be wrong (W1S/WO, self-clearing?), and what it reads back is unclear.",
+   "q": "Is CTRL.FLUSH a self-clearing command bit? What does it read back, and how long does the action take?",
+   "s": [
+    41
+   ],
+   "ents": [
+    "CTRL.FLUSH"
+   ]
+  },
+  {
+   "cat": "priority",
+   "sev": "high",
+   "t": "Ingress FSM: in `WRITE` several exits are possible (in_last high; buffer overflow); which one wins if they happen in the same cycle is not stated.",
+   "q": "In WRITE, if in_last high and buffer overflow occur together, which transition is taken?",
+   "s": [
+    25,
+    25
+   ],
+   "ents": [
+    "WRITE"
+   ],
+   "scen": "In WRITE, make in_last high and buffer overflow true in the same cycle; then one cycle apart in both orders; check the next state and every output of both branches."
+  },
+  {
+   "cat": "protocol",
+   "sev": "high",
+   "t": "`in_valid`/`in_ready` handshake: the spec does not say whether `in_valid` must stay asserted until `in_ready` is seen.",
+   "q": "May in_valid be deasserted before in_ready is asserted? If so, is the transfer lost?",
+   "s": [
+    13,
+    14
+   ],
+   "ents": [
+    "in_valid",
+    "in_ready"
+   ],
+   "scen": "Drop in_valid before in_ready arrives; hold in_valid with in_ready low for 1, 2 and many cycles; change the data while waiting; back-to-back requests."
+  },
+  {
+   "cat": "protocol",
+   "sev": "high",
+   "t": "`dma_req`/`dma_ack` handshake: the spec does not say whether `dma_req` must stay asserted until `dma_ack` is seen.",
+   "q": "May dma_req be deasserted before dma_ack is asserted? If so, is the transfer lost?",
+   "s": [
+    18,
+    19
+   ],
+   "ents": [
+    "dma_req",
+    "dma_ack"
+   ],
+   "scen": "Drop dma_req before dma_ack arrives; hold dma_req with dma_ack low for 1, 2 and many cycles; change the data while waiting; back-to-back requests."
+  },
+  {
+   "cat": "interrupt",
+   "sev": "high",
+   "t": "How `irq_err` is cleared is not stated.",
+   "q": "What clears irq_err (status write, read, reset)?",
+   "s": [
+    20
+   ],
+   "ents": [
+    "irq_err"
+   ],
+   "scen": "Raise the cause of irq_err twice before clearing; clear while the cause is still active; reset with irq_err high."
+  },
+  {
+   "cat": "error",
+   "sev": "high",
+   "t": "Error `buffer overflow`: clear is not described.",
+   "q": "buffer overflow: How is it cleared?",
+   "s": [
+    25
+   ],
+   "ents": [
+    "buffer overflow"
+   ]
+  },
+  {
+   "cat": "undecided",
+   "sev": "high",
+   "t": "The spec says this is not decided: “The spec owner has not decided whether partial packets are dropped on overflow.”",
+   "q": "What is the decision?",
+   "s": [
+    30
+   ],
+   "ents": []
+  },
+  {
+   "cat": "contradiction",
+   "sev": "high",
+   "t": "`STATUS.COUNT` is 4 bits (max 15) but the spec allows up to 16 packets.",
+   "q": "Can STATUS.COUNT represent 16? Should it be 5 bits?",
+   "s": [
+    45,
+    3
+   ],
+   "ents": [
+    "STATUS.COUNT"
+   ],
+   "scen": "Fill to 15, 16 and 17 packets; read STATUS.COUNT at each step; check wrap-around and overflow reporting."
+  },
+  {
+   "cat": "contradiction",
+   "sev": "high",
+   "t": "`in_data` is 32 bits in the table but 64 bits in the text.",
+   "q": "Is in_data 32 or 64 bits wide?",
+   "s": [
+    15,
+    22
+   ],
+   "ents": [
+    "in_data"
+   ],
+   "scen": "Drive in_data with all-ones and walking-one patterns over 64 bits; check the upper bits are not dropped or ignored."
+  },
+  {
+   "cat": "protocol",
+   "sev": "medium",
+   "t": "`dma_ack`: whether it is a one-cycle pulse or held, and whether it may come in the same cycle as `dma_req`, is not stated.",
+   "q": "Is dma_ack a pulse or a level, and can it arrive in the same cycle as dma_req?",
+   "s": [
+    19
+   ],
+   "ents": [
+    "dma_ack"
+   ],
+   "scen": "Give dma_ack in the same cycle as dma_req, one cycle later and many cycles later; hold dma_ack high for several cycles."
+  },
+  {
+   "cat": "latency",
+   "sev": "medium",
+   "t": "When a write to `CTRL.EN` takes effect on `in_ready` is not stated (same cycle, next cycle, after the current transaction?).",
+   "q": "How many cycles after a write to CTRL.EN does in_ready change, and does an operation in progress finish first?",
+   "s": [
+    32
+   ],
+   "ents": [
+    "CTRL.EN",
+    "in_ready"
+   ],
+   "scen": "Write CTRL.EN and measure the cycle in_ready reacts; repeat while an operation is in progress and when idle."
+  },
+  {
+   "cat": "latency",
+   "sev": "medium",
+   "t": "When a write to `CTRL.FLUSH` takes effect on `STATUS.COUNT` is not stated (same cycle, next cycle, after the current transaction?).",
+   "q": "How many cycles after a write to CTRL.FLUSH does STATUS.COUNT change, and does an operation in progress finish first?",
+   "s": [
+    32
+   ],
+   "ents": [
+    "CTRL.FLUSH",
+    "STATUS.COUNT"
+   ],
+   "scen": "Write CTRL.FLUSH and measure the cycle STATUS.COUNT reacts; repeat while an operation is in progress and when idle."
+  },
+  {
+   "cat": "register",
+   "sev": "medium",
+   "t": "`STATUS.COUNT` is a counter; whether it wraps or saturates at 15 is not stated.",
+   "q": "What does STATUS.COUNT do at its maximum: wrap to 0, stay at max, or raise an error?",
+   "s": [
+    45
+   ],
+   "ents": [
+    "STATUS.COUNT"
+   ],
+   "scen": "Drive STATUS.COUNT to 15 and one past it; read it each cycle around the limit."
+  },
+  {
+   "cat": "interrupt",
+   "sev": "medium",
+   "t": "No mask or enable is described for `irq_err`.",
+   "q": "Can software mask irq_err? If masked, is the event kept (pending) and raised when unmasked?",
+   "s": [
+    20
+   ],
+   "ents": [
+    "irq_err"
+   ],
+   "scen": "Cause the irq_err event while masked (if a mask exists), then unmask; cause it twice before servicing."
+  },
+  {
+   "cat": "signal",
+   "sev": "low",
+   "t": "`dma_ack` appears only in the signal table; when it changes and what it affects is not described.",
+   "q": "When is dma_ack asserted/deasserted, and what does it affect?",
+   "s": [
+    19
+   ],
+   "ents": [
+    "dma_ack"
+   ]
+  },
+  {
+   "cat": "register",
+   "sev": "low",
+   "t": "CTRL: read value and write behaviour of reserved bits are not stated.",
+   "q": "Do reserved bits read as 0, and must writes to them be 0?",
+   "s": [
+    36
+   ],
+   "ents": [
+    "CTRL"
+   ]
+  },
+  {
+   "cat": "register",
+   "sev": "low",
+   "t": "STATUS: bit 4 not assigned to any field.",
+   "q": "Is bit 4 of STATUS reserved, and what does it read?",
+   "s": [
+    37
+   ],
+   "ents": [
+    "STATUS"
+   ]
+  },
+  {
+   "cat": "reset",
+   "sev": "low",
+   "t": "Ingress FSM: behaviour when reset asserts in the middle of an operation is not described.",
+   "q": "If reset asserts while Ingress FSM is busy (e.g. in WRITE), what happens to data in flight?",
+   "s": [
+    25
+   ],
+   "ents": [],
+   "scen": "Assert reset in every Ingress FSM state, including mid-transaction; check outputs during reset, on the first cycle after, and that no stale data comes out later."
+  },
+  {
+   "cat": "simultaneity",
+   "sev": "high",
+   "t": "CTRL.FLUSH can be written while the ingress FSM is in WRITE; the effect on the packet being written and on a pending dma_req is not stated.",
+   "q": "What happens to an in-flight packet and to dma_req if software writes CTRL.FLUSH during WRITE?",
+   "s": [
+    36,
+    25
+   ],
+   "ents": [],
+   "by": "cross-check"
+  },
+  {
+   "cat": "consistency",
+   "sev": "medium",
+   "t": "Clearing CTRL.EN deasserts in_ready, but the FSM behaviour when EN is cleared mid-packet is not stated.",
+   "q": "If CTRL.EN goes to 0 in WAIT_DATA or WRITE, does the FSM finish the packet, abort it, or freeze?",
+   "s": [
+    36,
+    25
+   ],
+   "ents": [],
+   "by": "cross-check"
+  }
+ ],
+ "capacities": [
+  [
+   16,
+   "packets",
+   [
+    3
+   ]
+  ]
+ ],
+ "dependency_edges": [
+  {
+   "a": "in_valid",
+   "b": "in_ready",
+   "rel": "precedes",
+   "why": "in_valid precedes in_ready when in_valid asserted",
+   "s": [
+    28
+   ],
+   "cyc": "1",
+   "conf": "high"
+  },
+  {
+   "a": "in_last",
+   "b": "dma_req",
+   "rel": "precedes",
+   "why": "in_last precedes dma_req",
+   "s": [
+    28
+   ],
+   "cyc": "2",
+   "conf": "high"
+  },
+  {
+   "a": "ERROR",
+   "b": "STATUS.OVF",
+   "rel": "sets",
+   "why": "ERROR sets STATUS.OVF when FSM enters ERROR",
+   "s": [
+    26
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "ERROR",
+   "b": "irq_err",
+   "rel": "sets",
+   "why": "ERROR sets irq_err when FSM enters ERROR",
+   "s": [
+    26
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "CTRL.EN",
+   "b": "in_ready",
+   "rel": "enables",
+   "why": "CTRL.EN enables in_ready when CTRL.EN is 1",
+   "s": [
+    32
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "CTRL.FLUSH",
+   "b": "STATUS.COUNT",
+   "rel": "clears",
+   "why": "CTRL.FLUSH clears STATUS.COUNT when software writes 1",
+   "s": [
+    32
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "in_valid",
+   "b": "WAIT_DATA",
+   "rel": "causes",
+   "why": "in_valid causes WAIT_DATA when in_valid is asserted",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "low"
+  },
+  {
+   "a": "WRITE",
+   "b": "in_ready",
+   "rel": "sets",
+   "why": "WRITE sets in_ready",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "low"
+  },
+  {
+   "a": "in_last",
+   "b": "DONE",
+   "rel": "causes",
+   "why": "in_last causes DONE when in_last is high",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "low"
+  },
+  {
+   "a": "IDLE",
+   "b": "WAIT_DATA",
+   "rel": "transition",
+   "why": "IDLE → WAIT_DATA when in_valid asserted",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "in_valid",
+   "b": "WAIT_DATA",
+   "rel": "triggers",
+   "why": "in_valid in condition of IDLE → WAIT_DATA: in_valid asserted",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "WAIT_DATA",
+   "b": "WRITE",
+   "rel": "transition",
+   "why": "WAIT_DATA → WRITE when buffer has space",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "WRITE",
+   "b": "DONE",
+   "rel": "transition",
+   "why": "WRITE → DONE when in_last high",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "in_last",
+   "b": "DONE",
+   "rel": "triggers",
+   "why": "in_last in condition of WRITE → DONE: in_last high",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "DONE",
+   "b": "IDLE",
+   "rel": "transition",
+   "why": "DONE → IDLE when next cycle",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "WRITE",
+   "b": "ERROR",
+   "rel": "transition",
+   "why": "WRITE → ERROR when buffer overflow",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "buffer overflow",
+   "b": "ERROR",
+   "rel": "triggers",
+   "why": "buffer overflow in condition of WRITE → ERROR: buffer overflow",
+   "s": [
+    25
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "WRITE",
+   "b": "buffer overflow",
+   "rel": "can raise",
+   "why": "buffer overflow is detected in WRITE",
+   "s": [
+    25,
+    26
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "buffer overflow",
+   "b": "STATUS.OVF",
+   "rel": "reports via",
+   "why": "buffer overflow is reported via STATUS.OVF",
+   "s": [
+    25,
+    26
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "buffer overflow",
+   "b": "irq_err",
+   "rel": "reports via",
+   "why": "buffer overflow is reported via irq_err",
+   "s": [
+    25,
+    26
+   ],
+   "cyc": "",
+   "conf": "high"
+  },
+  {
+   "a": "buffer overflow",
+   "b": "ERROR",
+   "rel": "enters",
+   "why": "buffer overflow leads to ERROR",
+   "s": [
+    25,
+    26
+   ],
+   "cyc": "",
+   "conf": "high"
+  }
+ ]
 }

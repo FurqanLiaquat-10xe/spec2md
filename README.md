@@ -1,9 +1,17 @@
 # Spec2MD
 
 Turn a long hardware or technical spec (PDF, DOCX, HTML, Markdown) into a short, developer-friendly
-Markdown guide: a 5-minute TL;DR, glossary, design intent, block diagram, state machines, timing
-diagrams, signal and register tables, unhappy paths, open questions, a learning path and self-check
-questions. Every fact links back to the spec page it came from.
+Markdown guide, plus the hidden information you need to write a test plan. Every fact links back to the spec page it came from.
+
+The guide has: a 5-minute TL;DR, glossary, design intent, an interface block symbol, an architecture
+diagram with each block's interface signals, colour-coded state machines, timing diagrams with
+transfer cycles marked, register bitfield diagrams, a dependency graph (signals, register fields,
+states, errors), an error-handling matrix, priorities, requirements, and **hidden information**: what
+the spec leaves unstated, open or contradictory, with why it matters for verification, the question to
+ask and the scenarios it points to (also exported as `hidden_info.csv`). Then a learning path and
+self-check questions. Optional GIF walkthroughs animate the
+golden path through the state machine, the main transaction through the blocks, and the timing
+diagram cycle by cycle.
 
 - **Linux, Windows and macOS.** Pure Python; nothing to compile.
 - **Any AI model, called directly over the internet.** Gemini, Claude, ChatGPT, Grok, Kimi, DeepSeek,
@@ -14,24 +22,7 @@ questions. Every fact links back to the spec page it came from.
   model only sees the sections that need it, once each, and answers with line numbers instead of quotes.
 - **Grounded.** Every model fact must cite lines it was actually given, or it is dropped.
 
-- **Pictures, not just tables.** Interface, block and state diagrams (colour-coded), timing diagrams,
-  animated walkthroughs, and the spec's own figures cropped from the PDF. Much of this works with no
-  model at all.
-
-## What you get
-
-| Interface: who drives what | State machine (reset green, error red) | Spec figure, cropped from the PDF |
-|---|---|---|
-| ![interface](examples/pbc/assets/diagrams/interface.png) | ![fsm](examples/pbc/assets/diagrams/fsm-Ingress_FSM.png) | ![figure](examples/riscv-debug/assets/figures/figure-2.png) |
-
-Examples:
-- [`examples/riscv-debug/SPEC_GUIDE.md`](examples/riscv-debug/SPEC_GUIDE.md): the 119-page RISC-V Debug
-  Specification, with **no model** (0 tokens): signal directions, 102 registers with bit fields, the
-  interface diagram, a handshake timing diagram and both spec figures.
-- [`examples/pbc/SPEC_GUIDE.md`](examples/pbc/SPEC_GUIDE.md): a small synthetic spec with model answers
-  (from the test fixture): design intent, block diagram, FSM, timing and open questions.
-
-Open a guide in any Markdown viewer: on GitHub, or in VS Code with the preview (`Ctrl+Shift+V`).
+See [`examples/pbc/SPEC_GUIDE.md`](examples/pbc/SPEC_GUIDE.md) for a generated guide.
 
 ## Install
 
@@ -53,14 +44,9 @@ If `spec2md` is not found, use `python -m spec2md ...` (Windows: `py -m spec2md 
 
 Optional extras:
 - `pip install -e ".[docling]"`: IBM Docling for better table/layout parsing of hard PDFs (large download).
-- [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli): renders every diagram to a PNG, so it shows
-  in any Markdown viewer (VS Code's built-in preview does not draw Mermaid code). If Chrome or Chromium
-  is already installed, skip the browser download:
-  ```bash
-  PUPPETEER_SKIP_DOWNLOAD=1 npm i -g @mermaid-js/mermaid-cli      # Windows: set PUPPETEER_SKIP_DOWNLOAD=1 first
-  ```
-  Spec2MD finds the installed browser itself. Without the Mermaid CLI, diagrams are written as Mermaid
-  code, which GitHub renders.
+
+Diagrams are drawn by Spec2MD itself (SVG for the guide, GIF for animations): no browser, Node.js or
+Mermaid CLI needed. Editable Mermaid and WaveDrom sources are included under each diagram.
 
 ## Choose a model
 
@@ -86,13 +72,28 @@ spec2md models -p gemini   # live model list; * marks the one picked automatical
 | `github` | | `GITHUB_TOKEN` | `openai/gpt-4.1-mini` |
 | `custom` | | `--api-key-env NAME` | any OpenAI-compatible API: give `--base-url` and `-m` |
 | `command` | | | any CLI that reads a prompt on stdin, e.g. `--command "llm -m ..."` |
-| `ollama`, `lmstudio`, `vllm`, `llamacpp` | | | a self-hosted model on your machine or network: choose with `-m` |
 | `none` | | | no model; 0 tokens |
 
 Several providers offer free tiers or free models (for example OpenRouter models priced at $0:
 `spec2md models -p openrouter --free`). Limits and terms change, so check the provider's site.
-On a free tier, add `--rpm 10` (or the provider's limit) to stay under the requests-per-minute cap;
-rate-limit replies are also retried automatically.
+
+### Free tiers and rate limits (for example Gemini)
+
+Free tiers limit requests per minute, tokens per minute and requests per day. Spec2MD handles each:
+
+| What the API says | What Spec2MD does |
+|---|---|
+| per-minute limit (429 with "retry in Ns") | waits exactly that long, learns your real limit and paces later requests |
+| daily limit (429, quota id ...PerDay...) | switches to the next model of the same family (Gemini: e.g. Flash-Lite, which has its own quota); never retries a daily limit |
+| server overloaded (503, or 429 without quota details) | backs off, and after 3 failures switches model |
+| no credit (OpenAI `insufficient_quota`) | stops and says so |
+| every allowed model is out of quota | writes the guide with what it has, marks it **Incomplete**, and tells you to re-run later: finished parts are cached, only the rest is sent |
+
+It also sends fewer, larger requests to big-context models (12,000 tokens per call for Gemini,
+8,000 for Claude, GPT, Grok, Kimi and DeepSeek), which is the most effective fix for free tiers.
+
+Useful options: `--fallback-models a,b` (your own fallback order), `--rpm 5` (start slow),
+`--max-wait 120` (longest single wait), `--dry-run` (see how many requests a spec needs first).
 
 Model names change often, so Spec2MD asks the provider for its current model list and picks a fast,
 low-cost model when you don't give `-m`. You can always pass `-m <model-id>`.
@@ -126,6 +127,7 @@ Keys are never accepted on the command line, so they don't end up in shell histo
 spec2md convert my_spec.pdf                         # 0 tokens: tables, signals, registers, glossary
 spec2md convert my_spec.pdf -p gemini --dry-run     # show what would be sent and the token estimate
 spec2md convert my_spec.pdf -p gemini --animate     # full guide with GIF walkthroughs
+spec2md convert my_spec.pdf -p gemini --section 3 --section A.3   # one chapter (and an appendix section) only
 spec2md convert my_spec.pdf -p claude
 spec2md convert my_spec.pdf -p chatgpt -m gpt-4.1-mini
 spec2md convert my_spec.pdf -p grok
@@ -133,47 +135,101 @@ spec2md convert my_spec.pdf -p kimi
 spec2md convert my_spec.pdf -p deepseek
 spec2md convert my_spec.pdf -p openrouter -m <model-id>   # e.g. an open-source model, or a :free one
 spec2md convert my_spec.pdf -p custom --base-url https://my-gateway/v1 --api-key-env MY_KEY -m <model>
-spec2md convert my_spec.pdf -p ollama -m <local-model>    # nothing leaves your machine
-```
-
-Big spec? Look at its outline, then convert one chapter at a time:
-
-```text
-spec2md outline my_spec.pdf                                   # chapters, pages and token counts
-spec2md convert my_spec.pdf -p gemini --section 3 --section A.3 -o chapter3_guide
-spec2md convert my_spec.pdf --pages 17-52
-```
-
-Sharing a guide without the PDF? Point its citations at the published copy:
-
-```text
-spec2md convert my_spec.pdf --spec-url https://example.com/my_spec.pdf
 ```
 
 Output goes to `<spec>_guide/` (change with `-o`):
 
 ```text
 SPEC_GUIDE.md          the guide
+hidden_info.csv        hidden information: finding, why it matters, question, scenarios, spec page, Answer/Status
+scenarios.csv          verification scenarios the spec implies but never lists, linked to the open questions
 facts.json             all extracted facts with citations (the contract for other tools)
-assets/diagrams/       interface, block, FSM and timing diagrams as PNG
-assets/figures/        figures cropped from the PDF (block diagrams and FSMs that exist only as pictures)
-assets/animations/     FSM golden-path and timing-cursor GIFs (--animate)
+assets/diagrams/       SVG: interface, architecture, state machines, timing, registers, dependencies
+assets/animations/     GIF: FSM golden path, transaction flow, timing cursor (--animate)
 .spec2md/              parsed document, model-answer cache, run log with token counts
 ```
+
+## Hidden information: from reading the spec to writing the test plan
+
+Most verification misses come from things the spec never says. Spec2MD looks for them in two ways.
+
+**By code (0 tokens), on every run:**
+- Requirements: every MUST / SHOULD / MAY and behaviour sentence, numbered, with the signals,
+  registers and states it touches.
+- Dependencies: which signal, register field or state affects which, with the cycle count if stated.
+- Errors: for each error, how it is detected, reported, cleared and recovered, and which of these is missing.
+- About 20 gap checks, for example:
+  - several exits from one FSM state with no stated priority;
+  - two errors that can happen together with no stated priority;
+  - valid/ready or req/ack rules that are missing (may valid drop before ready? is ack a pulse?);
+  - interrupts with no clear mechanism or level/pulse definition;
+  - W1C fields used as commands, or set and cleared in the same cycle;
+  - register reset values that disagree with their fields, overlapping or unassigned bits, reserved-bit behaviour;
+  - counters too narrow for the capacity the text states (a 4-bit count for up to 16 packets);
+  - widths that differ between the table and the text, or that use a parameter whose value is never given;
+  - signals or fields that appear only in a table and are never described;
+  - outputs without reset values, reset type, reset in the middle of an operation;
+  - more than one clock with no clock-domain crossing described;
+  - text where the spec itself says something is not decided.
+
+**By the model (optional):** while reading each section it also returns dependencies, priorities and
+error handling, checked against the cited lines like everything else. Then one small cross-check call
+(input: a summary of the extracted facts, not the spec) looks for problems that only appear when
+facts from different sections are combined, such as a register write during a busy state.
+
+Everything lands in the guide's **Hidden Information & Open Questions** section, grouped by category.
+Each finding has a severity, why it matters for verification, the question to ask the spec owner,
+the scenarios it points to (for example: make two competing conditions true in the same cycle) and
+the spec page. `hidden_info.csv` has the same rows plus empty Answer and Status columns, so you can
+track the answers and use them when you write your test plan and verification scenarios.
+
+Spec2MD does not write the test plan or assertions for you: it gives you the information that is
+easy to miss between reading the spec and writing them.
+
+## Dependencies, the main operation, and the scenarios hidden in the spec
+
+All of this is worked out by code from the extracted facts (0 tokens):
+
+- **Complete dependencies.** One graph joins stated relations, state-machine transitions (signals and
+  register fields in a transition condition trigger the next state), errors and how they are reported.
+  For every register field and input the guide lists everything it eventually affects, with the chain
+  (`CTRL.EN —enables→ in_ready`); for every output and status field, everything that can change it.
+  Chains stop at state-to-state transitions, because each later transition has its own trigger.
+- **Operation walkthrough.** The main operation step by step: state, what moves it on, the signals
+  involved, the register fields that matter at that step, what it drives, the other exits, and links
+  to the open questions that touch that step.
+- **Verification scenarios hidden in the spec** (`scenarios.csv`), each with why it is hidden and the
+  open questions that decide its expected result:
+  configuration change in the middle of an operation, unexpected input in a state, competing events
+  in one cycle, each error in each state, hardware/software races on status fields, boundaries
+  (capacities and counters, wide inputs), reset in every state, handshake stress, aborting the main
+  flow at each step.
+- **More checks:** when a register write takes effect, whether counters wrap or saturate, and
+  interrupts with no mask or enable.
+
+### Closing the loop with the spec owner
+
+Send `hidden_info.csv` to the spec owner (or answer it in a review). Type the replies into the
+**Answer** column and set **Status** (for example `resolved`, `wontfix`), then run the same command
+again. Answers in the output folder's `hidden_info.csv` are kept automatically (matched by the
+**Key** column, so they survive re-numbering); `--answers other.csv` reads them from another file.
+Answered findings show their answer in the guide and move to the end of their category; the TL;DR
+counts only open questions. A re-run on an unchanged spec costs 0 tokens.
 
 Put defaults in `spec2md.toml` (see `spec2md.example.toml`). Useful flags:
 
 | Flag | Default | Meaning |
 |---|---|---|
+| `--section` | whole spec | Only this chapter/section and its subsections; repeatable (`--section 3 --section A.3`) |
 | `--budget` | 60000 | Max input tokens per run; the most relevant chunks are sent first |
-| `--chunk-tokens` | 3000 | Max input tokens per call |
-| `--rpm` | off | Max requests per minute (free tiers) |
+| `--chunk-tokens` | per provider | Max input tokens per call (12000 Gemini, 8000 big-context clouds, 3000 others) |
+| `--rpm` | adaptive | Requests per minute to start with |
+| `--fallback-models` | same family | Models to switch to on daily-quota or overload errors |
+| `--max-wait` | 300 | Longest single wait for a rate limit, seconds |
+| `--no-crosscheck` | | Skip the final cross-check call |
 | `--parser` | auto | `docling` if installed, else `basic` |
 | `--vlm` | off | Docling's VLM pipeline for scanned or messy PDFs |
 | `--animate` | off | Write GIF walkthroughs |
-| `--section` | all | Convert only this chapter/section and its subsections (repeatable) |
-| `--pages` | all | Convert only these pages, e.g. `17-52,106` |
-| `--spec-url` | local file | Link citations to this URL instead of the local spec file |
 | `--dry-run` | | Show the plan and token estimate only |
 | `--no-cache` | | Ignore cached answers |
 
@@ -226,29 +282,14 @@ macOS (`.github/workflows/ci.yml`).
 
 ## Status and roadmap
 
-Working: PDF/DOCX/HTML/MD parsing, deterministic extraction (signal directions, register bit fields
-from register diagrams, register descriptions, figures), all providers, routing, budget, cache,
-grounding checks, diagrams as PNG and Mermaid, timing PNG/GIF, chapter and page scoping.
+Working: PDF/DOCX/HTML/MD parsing, deterministic extraction, all providers, routing, budget, cache,
+grounding checks, Mermaid/WaveDrom/PNG/GIF output, the full guide.
 
-Known limits:
-- Figures are copied as pictures; their states and transitions are not turned into tables yet.
-- Register layouts whose widths depend on a parameter (e.g. `XLEN - 5`) get no bit positions.
-- Without a model, the timing diagram shows the order of a valid/ready transfer, not cycle counts.
-- The Docling adapter is not verified (it falls back to the basic parser on any error).
+Not yet verified: the Docling adapter (falls back to the basic parser on any error), and runs against
+each real cloud model and large real specs.
 
 Next:
-- Figure understanding with a vision model (states, transitions and blocks from pictures)
-- Sequence diagrams for the main flows of a spec
+- VS Code extension (right-click a spec, run in the background, open the preview)
 - RTL cross-check (`--rtl`): spec ports vs SystemVerilog ports
 - `spec2md diff old.pdf new.pdf`: what changed between spec versions
-- VS Code extension (right-click a spec, run in the background, open the preview)
-
-## License
-
-Apache-2.0, see [LICENSE](LICENSE).
-
-The example in `examples/riscv-debug/` is derived from
-[*The RISC-V Debug Specification*, version 1.0](https://github.com/riscv/riscv-debug-spec/releases/tag/1.0)
-by Tim Newsome and Paul Donahue, RISC-V International, released under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its figures are reproduced from that document
-unchanged; the text is excerpted and summarised.
+- Figure understanding with a vision model (block diagrams and waveforms that exist only as images)

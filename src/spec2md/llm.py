@@ -29,22 +29,24 @@ PROVIDERS: dict[str, dict] = {
     "openai": {"url": "https://api.openai.com/v1", "keys": ["OPENAI_API_KEY"], "aka": ["chatgpt", "gpt"],
                "prefer": [r"^gpt-[\d.]+-mini$", r"^gpt-[\d.]+o?-mini$", r"^gpt-.*-mini$"],
                "exclude": r"audio|realtime|search|transcribe|tts|image|embed|instruct|codex|nano",
-               "fallback": "gpt-4o-mini", "site": "https://platform.openai.com/api-keys"},
+               "fallback": "gpt-4o-mini", "chunk": 8000, "site": "https://platform.openai.com/api-keys"},
     "gemini": {"url": "https://generativelanguage.googleapis.com/v1beta/openai", "keys": ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
                "aka": ["google"], "prefer": [r"^gemini-[\d.]+-flash$", r"^gemini-[\d.]+-flash-latest$", r"^gemini-[\d.]+-flash"],
                "exclude": r"lite|image|tts|live|audio|embed|exp|thinking|native", "fallback": "gemini-2.5-flash",
+               # Free-tier quotas are per model: Flash-Lite has its own (usually larger) quota.
+               "also": [r"^gemini-[\d.]+-flash-lite$", r"^gemini-flash-lite-latest$"], "chunk": 12000,
                "extra": {"reasoning_effort": "low"}, "site": "https://aistudio.google.com/apikey"},
     "anthropic": {"url": "https://api.anthropic.com", "keys": ["ANTHROPIC_API_KEY"], "aka": ["claude"], "native": "anthropic",
-                  "prefer": [r"^claude-haiku-[\d-]+$", r"haiku"], "exclude": r"^$", "fallback": "claude-haiku-5-5",
+                  "prefer": [r"^claude-haiku-[\d-]+$", r"haiku"], "exclude": r"^$", "fallback": "claude-haiku-5-5", "chunk": 8000,
                   "site": "https://console.anthropic.com/settings/keys"},
     "xai": {"url": "https://api.x.ai/v1", "keys": ["XAI_API_KEY"], "aka": ["grok"],
             "prefer": [r"^grok-[\d.-]+-fast-non-reasoning$", r"^grok-[\d.-]+-fast$", r"^grok-[\d.]+$"],
-            "exclude": r"image|vision|imagine|code|mini", "fallback": "grok-4", "site": "https://console.x.ai"},
+            "exclude": r"image|vision|imagine|code|mini", "fallback": "grok-4", "chunk": 8000, "site": "https://console.x.ai"},
     "deepseek": {"url": "https://api.deepseek.com", "keys": ["DEEPSEEK_API_KEY"], "aka": [],
                  "prefer": [r"^deepseek-flash$", r"^deepseek-v[\d.]+-flash$", r"^deepseek-chat$"],
-                 "exclude": r"vision|reasoner", "fallback": "deepseek-flash", "site": "https://platform.deepseek.com/api_keys"},
+                 "exclude": r"vision|reasoner", "fallback": "deepseek-flash", "chunk": 8000, "site": "https://platform.deepseek.com/api_keys"},
     "kimi": {"url": "https://api.moonshot.ai/v1", "keys": ["MOONSHOT_API_KEY", "KIMI_API_KEY"], "aka": ["moonshot"],
-             "prefer": [r"^kimi-k\d+$", r"^kimi-k[\d.]+"], "exclude": r"vision|preview", "fallback": "kimi-k3",
+             "prefer": [r"^kimi-k\d+$", r"^kimi-k[\d.]+"], "exclude": r"vision|preview", "fallback": "kimi-k3", "chunk": 8000,
              "site": "https://platform.kimi.ai"},
     "openrouter": {"url": "https://openrouter.ai/api/v1", "keys": ["OPENROUTER_API_KEY"], "aka": [],
                    "prefer": [], "fallback": "", "site": "https://openrouter.ai/keys",
@@ -126,15 +128,45 @@ class ProviderError(RuntimeError):
     pass
 
 
+class QuotaExhausted(ProviderError):
+    """Daily quota or credit used up for every model we may use: stop calling, keep partial results."""
+
+
+def classify(code: int, body: str, retry_after: str | None) -> tuple[str, float | None]:
+    """Sort an error into: minute (wait, then retry), day (switch model or stop),
+    credit (stop), busy (server overload: back off, then try another model)."""
+    b = body.lower().replace(" ", "")
+    wait = None
+    m = re.search(r"retryin([\d.]+)s", b) or re.search(r'"retrydelay":"([\d.]+)s"', b)
+    if m:
+        wait = float(m.group(1))
+    elif retry_after and retry_after.replace(".", "", 1).isdigit():
+        wait = float(retry_after)
+    if code == 429:
+        if "perday" in b or "requestsperday" in b or "dailylimit" in b or "per_day" in b:
+            return "day", wait
+        if "insufficient_quota" in b or "creditbalance" in b:
+            return "credit", wait
+        if "perminute" in b or "per_minute" in b or wait is not None:
+            return "minute", wait
+        return "busy", wait
+    return "busy", wait
+
+
 class Provider:
     name = "none"
     model = ""
 
-    def __init__(self, cache_dir: Path | None = None, rpm: float = 0, retries: int = 5):
+    def __init__(self, cache_dir: Path | None = None, rpm: float = 0, retries: int = 6, max_wait: float = 300,
+                 fallbacks: list[str] | None = None):
         self.usage = Usage()
         self.cache_dir = cache_dir
         self.min_gap = 60.0 / rpm if rpm else 0.0
         self.retries = retries
+        self.max_wait = max_wait
+        self.fallbacks = list(fallbacks or [])
+        self.events: list[str] = []          # shown in the guide's coverage section
+        self._recent: list[float] = []       # request start times in the last minute
         self._last = 0.0
         if cache_dir:
             cache_dir.mkdir(parents=True, exist_ok=True)
@@ -143,8 +175,13 @@ class Provider:
     def enabled(self) -> bool:
         return self.name != "none"
 
+    def note(self, msg: str) -> None:
+        self.events.append(msg)
+        print(f"    ... {msg}", file=sys.stderr, flush=True)
+
     def ask(self, system: str, user: str, max_out: int = 1500, tag: str = "") -> str:
-        key = hashlib.sha256(f"{self.name}|{self.model}|{system}|{user}".encode()).hexdigest()[:32]
+        # The cache key ignores which fallback model answered, so a resumed run reuses every finished chunk.
+        key = hashlib.sha256(f"{self.name}|{getattr(self, 'cache_id', '') or self.base_model}|{system}|{user}".encode()).hexdigest()[:32]
         cf = self.cache_dir / f"{key}.json" if self.cache_dir else None
         if cf and cf.exists():
             self.usage.cache_hits += 1
@@ -156,53 +193,102 @@ class Provider:
         self.usage.calls += 1
         self.usage.tokens_in += tin
         self.usage.tokens_out += tout or 0
-        self.usage.log.append({"tag": tag, "in": tin, "out": tout, "s": round(time.time() - t0, 1)})
+        self.usage.log.append({"tag": tag, "model": self.model, "in": tin, "out": tout, "s": round(time.time() - t0, 1)})
         if cf:
-            cf.write_text(json.dumps({"text": text}, ensure_ascii=False), encoding="utf-8")
+            cf.write_text(json.dumps({"text": text, "model": self.model}, ensure_ascii=False), encoding="utf-8")
         return text
 
+    @property
+    def base_model(self) -> str:
+        return getattr(self, "_base_model", "") or self.model
+
+    def _throttle(self) -> None:
+        now = time.time()
+        if self.min_gap:
+            wait = self._last + self.min_gap - now
+            if wait > 0:
+                time.sleep(wait)
+        self._last = time.time()
+        self._recent = [t for t in self._recent if self._last - t < 60] + [self._last]
+
+    def _switch_model(self, why: str) -> bool:
+        if not self.fallbacks:
+            return False
+        old, self.model = self.model, self.fallbacks.pop(0)
+        if not getattr(self, "_base_model", ""):
+            self._base_model = old
+        self.note(f"{why} for {old}; switching to {self.model}")
+        return True
+
     def _with_retries(self, system, user, max_out):
-        delay = 2.0
-        for attempt in range(self.retries + 1):
-            if self.min_gap:  # free tiers: stay under the requests-per-minute limit
-                wait = self._last + self.min_gap - time.time()
-                if wait > 0:
-                    time.sleep(wait)
-            self._last = time.time()
+        delay, busy_streak, attempt = 2.0, 0, 0
+        while True:
+            self._throttle()
             try:
                 return self._complete(system, user, max_out)
             except urllib.error.HTTPError as e:
-                if e.code not in RETRY_STATUS or attempt == self.retries:
-                    raise ProviderError(_http_msg(self, e)) from e
-                ra = e.headers.get("Retry-After") if e.headers else None
-                wait = float(ra) if ra and ra.replace(".", "", 1).isdigit() else delay
+                try:
+                    body = e.read().decode("utf-8", "replace")
+                except Exception:  # noqa: BLE001
+                    body = ""
+                if e.code not in RETRY_STATUS:
+                    raise ProviderError(_http_msg(self, e.code, body)) from e
+                kind, wait = classify(e.code, body, e.headers.get("Retry-After") if e.headers else None)
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-                if attempt == self.retries:
+                kind, wait = "net", None
+                if attempt >= self.retries:
                     raise ProviderError(f"{self.name}: cannot reach the server ({e}). Check the network/proxy.") from e
-                wait = delay
-            print(f"    ... {self.name} busy or rate-limited; retrying in {wait:.0f}s", file=sys.stderr)
-            time.sleep(min(wait, 120))
-            delay = min(delay * 2, 60)
-        raise ProviderError("unreachable")
+            attempt += 1
+            if kind == "credit":
+                if self._switch_model("no credit"):
+                    continue
+                raise QuotaExhausted(f"{self.name}: the account has no credit left for {self.model}.")
+            if kind == "day" or (wait is not None and wait > self.max_wait):
+                if self._switch_model("daily quota used up"):
+                    attempt, busy_streak, delay = 0, 0, 2.0
+                    continue
+                raise QuotaExhausted(f"{self.name}: daily quota used up for {self.model}. "
+                                     "Finished sections are cached: run the same command again after the quota "
+                                     "resets (Gemini: midnight Pacific time) and only the rest is sent.")
+            if kind == "minute":
+                # Learn the real limit from what we managed this minute (needs a few requests to know).
+                if len(self._recent) >= 3:
+                    rpm = len(self._recent) - 1
+                    if not self.min_gap or 60.0 / rpm > self.min_gap:
+                        self.min_gap = 60.0 / rpm
+                        self.note(f"{self.name} per-minute limit reached; slowing to {rpm} requests/min")
+                wait = wait if wait is not None else max(self.min_gap, 15.0)
+            elif kind in ("busy", "net"):
+                busy_streak += 1
+                if busy_streak >= 3 and self._switch_model("server overloaded (503/429)"):
+                    attempt, busy_streak, delay = 0, 0, 2.0
+                    continue
+                wait = wait if wait is not None else delay
+                delay = min(delay * 2, 60)
+            if attempt > self.retries + (6 if kind == "minute" else 0):
+                if self._switch_model("still failing"):
+                    attempt, busy_streak, delay = 0, 0, 2.0
+                    continue
+                raise ProviderError(f"{self.name}: gave up after {attempt} attempts ({kind}).")
+            label = {"minute": "rate limit (per minute)", "busy": "server busy/overloaded", "net": "network error"}[kind]
+            print(f"    ... {self.name} {label}; retrying in {wait:.0f}s", file=sys.stderr, flush=True)
+            time.sleep(min(wait, self.max_wait))
 
     def _complete(self, system: str, user: str, max_out: int):
         raise NotImplementedError
 
 
-def _http_msg(p: "Provider", e: urllib.error.HTTPError) -> str:
-    try:
-        body = e.read().decode("utf-8", "replace")[:400]
-    except Exception:  # noqa: BLE001
-        body = ""
+def _http_msg(p: "Provider", code: int, body: str) -> str:
+    body = body[:400]
     hint = ""
-    if e.code in (401, 403):
+    if code in (401, 403):
         keys = PROVIDERS.get(p.name, {}).get("keys", [])
         hint = f" Check your API key{(' (' + ' or '.join(keys) + ')') if keys else ''}."
-    elif e.code == 404 or "model" in body.lower() and "not" in body.lower():
+    elif code == 404 or ("model" in body.lower() and "not" in body.lower()):
         hint = f" Model '{p.model}' may not exist: run `spec2md models -p {p.name}`."
-    elif e.code == 402:
+    elif code == 402:
         hint = " The account has no credit or this model is not on your plan."
-    return f"{p.name}: HTTP {e.code} {body}{hint}"
+    return f"{p.name}: HTTP {code} {body}{hint}"
 
 
 class NoModel(Provider):
@@ -300,7 +386,12 @@ class Command(Provider):
 
     def __init__(self, command: str, timeout: int = 900, **kw):
         super().__init__(**kw)
-        self.cmd, self.model, self.timeout = command, command, timeout
+        self.cmd, self.timeout = command, timeout
+        # Show only the program name (e.g. "claude"): the full command line can hold paths, flags or tokens
+        # and must not end up in a guide that gets shared. The cache still tells different commands apart.
+        first = (shlex.split(command, posix=os.name != "nt") or ["command"])[0].strip('"')
+        self.model = re.sub(r"\.(exe|cmd|bat|py)$", "", Path(first).name, flags=re.I) or "command"
+        self.cache_id = hashlib.sha256(command.encode()).hexdigest()[:16]
 
     def _complete(self, system, user, max_out):
         args = shlex.split(self.cmd, posix=os.name != "nt")
@@ -333,22 +424,34 @@ def _version_key(mid: str):
     return tuple(int(x) for x in re.findall(r"\d+", mid)[:4]) or (0,)
 
 
-def pick_model(name: str, models: list[str]) -> str:
-    """Choose a fast, low-cost model from the provider's live list."""
+def rank_models(name: str, models: list[str]) -> list[str]:
+    """Fast, low-cost models from the live list, best first; then same-family fallbacks."""
     cfg = PROVIDERS[name]
     excl = re.compile(cfg.get("exclude", r"^$"), re.I)
     usable = [m for m in models if not excl.search(m)]
+    out: list[str] = []
     for rx in cfg.get("prefer", []):
-        hits = [m for m in usable if re.search(rx, m, re.I)]
-        if hits:
-            return max(hits, key=_version_key)
-    return ""
+        for m in sorted((m for m in usable if re.search(rx, m, re.I)), key=_version_key, reverse=True):
+            if m not in out:
+                out.append(m)
+    for rx in cfg.get("also", []):
+        for m in sorted((m for m in models if re.search(rx, m, re.I)), key=_version_key, reverse=True):
+            if m not in out:
+                out.append(m)
+    return out
+
+
+def pick_model(name: str, models: list[str]) -> str:
+    """Choose a fast, low-cost model from the provider's live list."""
+    ranked = rank_models(name, models)
+    return ranked[0] if ranked else ""
 
 
 def make(provider: str, model: str = "", base_url: str = "", api_key: str = "", command: str = "",
-         mock: str = "", cache_dir: Path | None = None, rpm: float = 0, log=None) -> Provider:
+         mock: str = "", cache_dir: Path | None = None, rpm: float = 0, log=None,
+         fallbacks: list[str] | None = None, max_wait: float = 300) -> Provider:
     name = resolve(provider)
-    kw = {"cache_dir": cache_dir, "rpm": rpm}
+    kw = {"cache_dir": cache_dir, "rpm": rpm, "max_wait": max_wait, "fallbacks": fallbacks}
     log = log or (lambda *a: None)
     if name == "none":
         return NoModel(None)
@@ -375,18 +478,26 @@ def make(provider: str, model: str = "", base_url: str = "", api_key: str = "", 
         p = OpenAICompat(model or "", base_url or cfg["url"], key, cfg.get("extra"), **kw)
     p.name = name
     if not model:
-        chosen = ""
+        ranked: list[str] = []
         if cfg.get("prefer") and not cfg.get("no_list"):
             try:
-                chosen = pick_model(name, [m["id"] for m in p.list_models()])
+                ranked = rank_models(name, [m["id"] for m in p.list_models()])
             except Exception as e:  # noqa: BLE001
                 log(f"      could not list {name} models ({e}); using the fallback")
-        chosen = chosen or cfg.get("fallback", "")
-        if not chosen:
+        ranked = ranked or ([cfg["fallback"]] if cfg.get("fallback") else [])
+        if not ranked:
             raise SystemExit(f"{name} hosts many models; choose one with --model. See `spec2md models -p {name}`.")
-        p.model = chosen
-        log(f"      {name}: using model {chosen} (override with --model)")
+        p.model = ranked[0]
+        if fallbacks is None:  # automatic: other models of the same family, used only on quota/overload errors
+            p.fallbacks = ranked[1:4]
+        log(f"      {name}: using model {p.model} (override with --model)"
+            + (f"; fallbacks on quota/overload: {', '.join(p.fallbacks)}" if p.fallbacks else ""))
     return p
+
+
+def default_chunk(provider: str) -> int:
+    """Big-context models get bigger chunks: fewer requests, which matters most on free tiers."""
+    return PROVIDERS.get(resolve(provider), {}).get("chunk", 3000)
 
 
 def parse_json(text: str) -> dict:

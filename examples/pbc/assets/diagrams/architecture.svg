@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1444" height="282" viewBox="0 0 1444 282" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40.0" y="32.0" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Packet Buffer Controller (PBC) Specification</text>
+<text x="40.0" y="50.0" font-size="11" fill="#6b7280" text-anchor="start">Architecture and data flow</text>
+<rect x="316.6" y="44.0" width="811.2" height="180.0" rx="12" fill="#f2f8fb" stroke="#73b1d5" stroke-width="1.5" stroke-dasharray="7 5"></rect>
+<text x="326.6" y="218.0" font-size="10" fill="#338ec1" text-anchor="start" font-style="italic">design boundary</text>
+<polyline points="210.0,138.0 274.3,138.0 274.3,138.0 338.6,138.0" fill="none" stroke="#0072b2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="338.6,138.0 330.5,141.6 330.5,134.4" fill="#0072b2"/>
+<polyline points="508.6,138.0 572.9,138.0 572.9,138.0 637.2,138.0" fill="none" stroke="#0072b2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="637.2,138.0 629.1,141.6 629.1,134.4" fill="#0072b2"/>
+<polyline points="807.2,138.0 871.4,138.0 871.4,138.0 935.7,138.0" fill="none" stroke="#0072b2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="935.7,138.0 927.7,141.6 927.7,134.4" fill="#0072b2"/>
+<polyline points="1105.7,138.0 1170.0,138.0 1170.0,138.0 1234.3,138.0" fill="none" stroke="#d55e00" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1234.3,138.0 1227.0,141.2 1227.0,134.8" fill="#d55e00"/>
+<rect x="40.0" y="114.0" width="170.0" height="48.0" rx="22" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="4 3"></rect>
+<text x="125.0" y="142.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-style="italic">Upstream</text>
+<rect x="341.6" y="73.0" width="170.0" height="136.0" rx="9" fill="#e3e8ef"></rect>
+<rect x="338.6" y="70.0" width="170.0" height="136.0" rx="9" fill="#ffffff" stroke="#0072b2" stroke-width="2"></rect>
+<text x="423.6" y="94.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Ingress Unit</text>
+<text x="423.6" y="110.0" font-size="10.5" fill="#6b7280" text-anchor="middle">Receives beats and writes</text>
+<text x="423.6" y="124.0" font-size="10.5" fill="#6b7280" text-anchor="middle">them to the buffer</text>
+<polyline points="348.6,134.0 498.6,134.0" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="350.6" y="146.0" font-size="10" fill="#0072b2" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">→ in_valid</text>
+<text x="350.6" y="159.0" font-size="10" fill="#0072b2" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">← in_ready</text>
+<text x="350.6" y="172.0" font-size="10" fill="#0072b2" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">→ in_data [32]</text>
+<text x="350.6" y="185.0" font-size="10" fill="#0072b2" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">→ in_last</text>
+<rect x="640.2" y="110.0" width="170.0" height="62.0" rx="9" fill="#e3e8ef"></rect>
+<rect x="637.2" y="107.0" width="170.0" height="62.0" rx="9" fill="#ffffff" stroke="#0072b2" stroke-width="2"></rect>
+<text x="722.2" y="131.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Buffer SRAM</text>
+<text x="722.2" y="147.0" font-size="10.5" fill="#6b7280" text-anchor="middle">Stores packet data</text>
+<rect x="938.7" y="92.5" width="170.0" height="97.0" rx="9" fill="#e3e8ef"></rect>
+<rect x="935.7" y="89.5" width="170.0" height="97.0" rx="9" fill="#ffffff" stroke="#0072b2" stroke-width="2"></rect>
+<text x="1020.7" y="113.5" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Egress Unit</text>
+<text x="1020.7" y="129.5" font-size="10.5" fill="#6b7280" text-anchor="middle">Reads complete packets and</text>
+<text x="1020.7" y="143.5" font-size="10.5" fill="#6b7280" text-anchor="middle">requests DMA</text>
+<polyline points="945.7,153.5 1095.7,153.5" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="947.7" y="165.5" font-size="10" fill="#009e73" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">← dma_req</text>
+<rect x="1234.3" y="114.0" width="170.0" height="48.0" rx="22" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="4 3"></rect>
+<text x="1319.3" y="142.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-style="italic">DMA engine</text>
+<rect x="237.5" y="128.5" width="73.6" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="274.3" y="141.5" font-size="10" fill="#0072b2" text-anchor="middle">in_data beats</text>
+<rect x="541.8" y="128.5" width="62.1" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="572.9" y="141.5" font-size="10" fill="#0072b2" text-anchor="middle">write beats</text>
+<rect x="824.2" y="128.5" width="94.6" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="871.4" y="141.5" font-size="10" fill="#0072b2" text-anchor="middle">complete packets</text>
+<rect x="1145.2" y="128.5" width="49.6" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="1170.0" y="141.5" font-size="10" fill="#d55e00" text-anchor="middle">dma_req</text>
+<polyline points="40.0,258.0 74.0,258.0" fill="none" stroke="#0072b2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="74.0,258.0 65.9,261.6 65.9,254.4" fill="#0072b2"/>
+<text x="82.0" y="262.0" font-size="10.5" fill="#6b7280" text-anchor="start">data</text>
+<polyline points="130.0,258.0 164.0,258.0" fill="none" stroke="#d55e00" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="164.0,258.0 156.7,261.2 156.7,254.8" fill="#d55e00"/>
+<text x="172.0" y="262.0" font-size="10.5" fill="#6b7280" text-anchor="start">control</text>
+<rect x="236.0" y="251.0" width="22.0" height="14.0" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.0" stroke-dasharray="4 3"></rect>
+<text x="264.0" y="262.0" font-size="10.5" fill="#6b7280" text-anchor="start">outside the design</text>
+</svg>

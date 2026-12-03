@@ -4,7 +4,9 @@ Known ground truth (used by tests):
   - 9 signals in a table that continues onto the next page, + header/footer boilerplate
   - FSM: IDLE -> WAIT_DATA -> WRITE -> DONE -> IDLE, ERROR state, reset state IDLE
   - Registers CTRL (0x00) and STATUS (0x04) with field tables
-  - Deliberate gaps: no statement on in_valid dropping before in_ready; data width 32 vs 64 conflict
+  - Deliberate gaps: no statement on in_valid dropping before in_ready; data width 32 vs 64 conflict;
+    STATUS.COUNT is 4 bits but the buffer holds up to 16 packets; no priority between in_last and overflow
+    in WRITE; how irq_err / STATUS.OVF are cleared is not stated; dma_req/dma_ack handshake rules missing
 """
 import sys
 from pathlib import Path
@@ -69,7 +71,8 @@ def build(out: Path):
                     "IDLE. In IDLE, when in_valid is asserted the FSM goes to WAIT_DATA. In WAIT_DATA, when the buffer has "
                     "space the FSM goes to WRITE and asserts in_ready. In WRITE, when in_last is high the FSM goes to DONE. "
                     "From DONE the FSM returns to IDLE in the next cycle. If the buffer overflows in WRITE, the FSM goes to "
-                    "ERROR and asserts irq_err. ERROR is left only by reset.", P),
+                    "ERROR and asserts irq_err. ERROR is left only by reset. When the FSM enters ERROR, STATUS.OVF is set "
+                    "and irq_err is asserted.", P),
           Paragraph("5.2 Handshake Timing", H2),
           Paragraph("A beat is transferred on the rising edge of clk when in_valid and in_ready are both high. in_ready "
                     "is asserted one cycle after in_valid. While in_ready is low the upstream must hold in_data stable. "
@@ -77,6 +80,9 @@ def build(out: Path):
           Paragraph("5.3 Backpressure", H2),
           Paragraph("When the buffer is full the PBC deasserts in_ready and the upstream stalls. The spec owner has not "
                     "decided whether partial packets are dropped on overflow.", P),
+          Paragraph("5.4 Control", H2),
+          Paragraph("When CTRL.EN is 0 the PBC deasserts in_ready and ignores in_valid. Writing 1 to CTRL.FLUSH empties "
+                    "the buffer and clears STATUS.COUNT. The PBC must not assert dma_req while the buffer is empty.", P),
           Paragraph("6 Registers", H1),
           Paragraph("Table 2: Register map", P),
           tbl([["Name", "Offset", "Access", "Reset", "Description"],
@@ -89,7 +95,7 @@ def build(out: Path):
                ["31:2", "RSVD", "RO", "0", "Reserved"]]),
           Paragraph("Table 4: STATUS register fields", P),
           tbl([["Bits", "Field", "Access", "Reset", "Description"],
-               ["4:0", "COUNT", "RO", "0", "Packets in buffer"],
+               ["3:0", "COUNT", "RO", "0", "Number of packets in buffer"],
                ["5", "OVF", "RO", "0", "Overflow occurred"]]),
           Spacer(1, 12),
           Paragraph("7 Legal", H1),

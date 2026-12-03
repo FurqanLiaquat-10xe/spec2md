@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="712" height="378" viewBox="0 0 712 378" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="120.0" y="28.0" width="479.7" height="300.0" rx="10" fill="#e9edf2"></rect>
+<rect x="116.0" y="24.0" width="479.7" height="300.0" rx="10" fill="#ffffff" stroke="#1f2937" stroke-width="2"></rect>
+<text x="355.8" y="54.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">Packet Buffer Controller (PBC) Specification</text>
+<text x="355.8" y="72.0" font-size="11" fill="#6b7280" text-anchor="middle">6 inputs · 3 outputs/bidirectional</text>
+<rect x="116.0" y="90.0" width="5.0" height="60.0" rx="0" fill="#5b6675"></rect>
+<text x="130.0" y="103.0" font-size="9.5" fill="#5b6675" text-anchor="start" font-weight="bold">CLOCK &amp; RESET</text>
+<rect x="116.0" y="110.0" width="160.0" height="22.0" rx="0" fill="none"><title>clk: Core clock, 500 MHz</title></rect>
+<polyline points="24.0,121.0 116.0,121.0" fill="none" stroke="#5b6675" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,121.0 109.1,124.1 109.1,117.9" fill="#5b6675"/>
+<polyline points="116.0,115.0 125.0,121.0 116.0,127.0" fill="none" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="140.0" y="125.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">clk</text>
+<rect x="116.0" y="132.0" width="160.0" height="22.0" rx="0" fill="none"><title>rst_n: Active-low asynchronous reset</title></rect>
+<polyline points="24.0,143.0 107.0,143.0" fill="none" stroke="#5b6675" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="107.0,143.0 100.1,146.1 100.1,139.9" fill="#5b6675"/>
+<circle cx="111.5" cy="143.0" r="4.5" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="130.0" y="147.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">rst_n</text>
+<rect x="116.0" y="164.0" width="5.0" height="82.0" rx="0" fill="#0072b2"></rect>
+<text x="130.0" y="177.0" font-size="9.5" fill="#0072b2" text-anchor="start" font-weight="bold">IN_* SIGNALS</text>
+<rect x="116.0" y="184.0" width="160.0" height="22.0" rx="0" fill="none"><title>in_valid: Upstream data valid</title></rect>
+<polyline points="24.0,195.0 116.0,195.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,195.0 109.1,198.1 109.1,191.9" fill="#0072b2"/>
+<text x="130.0" y="199.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">in_valid</text>
+<rect x="116.0" y="206.0" width="160.0" height="22.0" rx="0" fill="none"><title>in_data: Upstream packet data</title></rect>
+<polyline points="24.0,217.0 116.0,217.0" fill="none" stroke="#0072b2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,217.0 107.9,220.6 107.9,213.4" fill="#0072b2"/>
+<text x="130.0" y="221.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">in_data</text>
+<polyline points="65.0,223.0 75.0,211.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="70.0" y="211.0" font-size="9.5" fill="#0072b2" text-anchor="middle" font-weight="bold">32</text>
+<rect x="116.0" y="228.0" width="160.0" height="22.0" rx="0" fill="none"><title>in_last: Last beat of packet</title></rect>
+<polyline points="24.0,239.0 116.0,239.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,239.0 109.1,242.1 109.1,235.9" fill="#0072b2"/>
+<text x="130.0" y="243.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">in_last</text>
+<rect x="116.0" y="260.0" width="5.0" height="38.0" rx="0" fill="#009e73"></rect>
+<text x="130.0" y="273.0" font-size="9.5" fill="#009e73" text-anchor="start" font-weight="bold">DMA_* SIGNALS</text>
+<rect x="116.0" y="280.0" width="160.0" height="22.0" rx="0" fill="none"><title>dma_ack: DMA engine accepted request</title></rect>
+<polyline points="24.0,291.0 116.0,291.0" fill="none" stroke="#009e73" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="116.0,291.0 109.1,294.1 109.1,287.9" fill="#009e73"/>
+<text x="130.0" y="295.0" font-size="11.5" fill="#1f2937" text-anchor="start" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">dma_ack</text>
+<rect x="590.7" y="90.0" width="5.0" height="38.0" rx="0" fill="#0072b2"></rect>
+<text x="581.7" y="103.0" font-size="9.5" fill="#0072b2" text-anchor="end" font-weight="bold">IN_* SIGNALS</text>
+<rect x="435.7" y="110.0" width="160.0" height="22.0" rx="0" fill="none"><title>in_ready: PBC can accept data</title></rect>
+<polyline points="595.7,121.0 687.7,121.0" fill="none" stroke="#0072b2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="687.7,121.0 680.8,124.1 680.8,117.9" fill="#0072b2"/>
+<text x="581.7" y="125.0" font-size="11.5" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">in_ready</text>
+<rect x="590.7" y="142.0" width="5.0" height="38.0" rx="0" fill="#009e73"></rect>
+<text x="581.7" y="155.0" font-size="9.5" fill="#009e73" text-anchor="end" font-weight="bold">DMA_* SIGNALS</text>
+<rect x="435.7" y="162.0" width="160.0" height="22.0" rx="0" fill="none"><title>dma_req: Request to DMA engine</title></rect>
+<polyline points="595.7,173.0 687.7,173.0" fill="none" stroke="#009e73" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="687.7,173.0 680.8,176.1 680.8,169.9" fill="#009e73"/>
+<text x="581.7" y="177.0" font-size="11.5" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">dma_req</text>
+<rect x="590.7" y="194.0" width="5.0" height="38.0" rx="0" fill="#d55e00"></rect>
+<text x="581.7" y="207.0" font-size="9.5" fill="#d55e00" text-anchor="end" font-weight="bold">INTERRUPTS</text>
+<rect x="435.7" y="214.0" width="160.0" height="22.0" rx="0" fill="none"><title>irq_err: Error interrupt, level high</title></rect>
+<polyline points="595.7,225.0 687.7,225.0" fill="none" stroke="#d55e00" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="687.7,225.0 680.8,228.1 680.8,221.9" fill="#d55e00"/>
+<text x="581.7" y="229.0" font-size="11.5" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">irq_err</text>
+<rect x="24.0" y="341.0" width="14.0" height="10.0" rx="2" fill="#5b6675"></rect>
+<text x="44.0" y="350.0" font-size="10.5" fill="#6b7280" text-anchor="start">Clock &amp; Reset</text>
+<rect x="189.9" y="341.0" width="14.0" height="10.0" rx="2" fill="#0072b2"></rect>
+<text x="209.9" y="350.0" font-size="10.5" fill="#6b7280" text-anchor="start">in_* signals</text>
+<rect x="355.8" y="341.0" width="14.0" height="10.0" rx="2" fill="#009e73"></rect>
+<text x="375.8" y="350.0" font-size="10.5" fill="#6b7280" text-anchor="start">dma_* signals</text>
+<rect x="521.7" y="341.0" width="14.0" height="10.0" rx="2" fill="#d55e00"></rect>
+<text x="541.7" y="350.0" font-size="10.5" fill="#6b7280" text-anchor="start">Interrupts</text>
+</svg>

@@ -99,7 +99,7 @@ def test_cloud_preset_auto_pick_retry_and_param_adaptation(tmp_path, monkeypatch
         assert rc == 0
         run = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))
         assert run["provider"] == "gemini" and run["model"] == "gemini-3.8-flash"
-        assert run["usage"]["calls"] == 2
+        assert run["usage"]["calls"] == 3
         last = Fake.seen[-1]
         assert "max_completion_tokens" in last and "response_format" not in last
         assert last.get("reasoning_effort") == "low" and last["model"] == "gemini-3.8-flash"

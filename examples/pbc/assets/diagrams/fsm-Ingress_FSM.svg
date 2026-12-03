@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1204" height="358" viewBox="0 0 1204 358" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Ingress FSM</text>
+<text x="24.0" y="50.0" font-size="11" fill="#6b7280" text-anchor="start">reset state: IDLE   ·   p.2 §5.1</text>
+<polyline points="186.0,167.0 194.3,167.0 202.7,167.0 211.0,167.0 219.3,167.0 227.7,167.0 236.0,167.0 244.3,167.0 252.7,167.0 261.0,167.0 269.3,167.0 277.7,167.0 286.0,167.0 294.3,167.0 302.7,167.0 311.0,167.0 319.3,167.0 327.7,167.0 336.0,167.0 344.3,167.0 352.7,167.0 361.0,167.0 369.3,167.0 377.7,167.0 386.0,167.0" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="386.0,167.0 377.5,170.8 377.5,163.2" fill="#1f2937"/>
+<polyline points="502.0,167.0 510.3,167.0 518.7,167.0 527.0,167.0 535.3,167.0 543.7,167.0 552.0,167.0 560.3,167.0 568.7,167.0 577.0,167.0 585.3,167.0 593.7,167.0 602.0,167.0 610.3,167.0 618.7,167.0 627.0,167.0 635.3,167.0 643.7,167.0 652.0,167.0 660.3,167.0 668.7,167.0 677.0,167.0 685.3,167.0 693.7,167.0 702.0,167.0" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="702.0,167.0 693.5,170.8 693.5,163.2" fill="#1f2937"/>
+<polyline points="818.0,167.0 826.3,164.8 834.7,162.7 843.0,160.5 851.3,158.3 859.7,156.2 868.0,154.0 876.3,151.8 884.7,149.7 893.0,147.5 901.3,145.3 909.7,143.2 918.0,141.0 926.3,138.8 934.7,136.7 943.0,134.5 951.3,132.3 959.7,130.2 968.0,128.0 976.3,125.8 984.7,123.7 993.0,121.5 1001.3,119.3 1009.7,117.2 1018.0,115.0" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1018.0,115.0 1010.8,120.8 1008.8,113.5" fill="#1f2937"/>
+<polyline points="1084.0,138.0 1043.8,158.1 1003.7,176.6 963.5,193.5 923.3,208.9 883.2,222.7 843.0,235.0 802.8,245.7 762.7,254.9 722.5,262.5 682.3,268.6 642.2,273.1 602.0,276.0 561.8,277.4 521.7,277.2 481.5,275.5 441.3,272.2 401.2,267.4 361.0,261.0 320.8,253.1 280.7,243.6 240.5,232.5 200.3,219.9 160.2,205.7 120.0,190.0" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="120.0,190.0 129.3,189.6 126.5,196.6" fill="#1f2937"/>
+<polyline points="818.0,167.0 826.3,169.2 834.7,171.3 843.0,173.5 851.3,175.7 859.7,177.8 868.0,180.0 876.3,182.2 884.7,184.3 893.0,186.5 901.3,188.7 909.7,190.8 918.0,193.0 926.3,195.2 934.7,197.3 943.0,199.5 951.3,201.7 959.7,203.8 968.0,206.0 976.3,208.2 984.7,210.3 993.0,212.5 1001.3,214.7 1009.7,216.8 1018.0,219.0" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1018.0,219.0 1010.8,220.2 1012.3,214.4" fill="#c0392b"/>
+<rect x="240.8" y="157.5" width="90.5" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="286.0" y="170.5" font-size="10" fill="#1f2937" text-anchor="middle">in_valid asserted</text>
+<rect x="557.4" y="157.5" width="89.2" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="602.0" y="170.5" font-size="10" fill="#1f2937" text-anchor="middle">buffer has space</text>
+<rect x="926.4" y="121.1" width="63.1" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="958.0" y="134.1" font-size="10" fill="#1f2937" text-anchor="middle">in_last high</text>
+<rect x="579.1" y="266.1" width="57.2" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="607.7" y="279.1" font-size="10" fill="#1f2937" text-anchor="middle">next cycle</text>
+<rect x="917.0" y="193.9" width="81.9" height="15.0" rx="3" fill="#ffffff"></rect>
+<text x="958.0" y="206.9" font-size="10" fill="#c0392b" text-anchor="middle">buffer overflow</text>
+<rect x="73.0" y="147.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="70.0" y="144.0" width="116.0" height="46.0" rx="23.0" fill="#d1eee6" stroke="#009e73" stroke-width="2.2"><title>Waiting for a packet</title></rect>
+<text x="128.0" y="172.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">IDLE</text>
+<rect x="389.0" y="147.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="386.0" y="144.0" width="116.0" height="46.0" rx="23.0" fill="#e0eef6" stroke="#0072b2" stroke-width="2"><title>Waiting for buffer space</title></rect>
+<text x="444.0" y="172.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">WAIT_DATA</text>
+<rect x="705.0" y="147.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="702.0" y="144.0" width="116.0" height="46.0" rx="23.0" fill="#e0eef6" stroke="#0072b2" stroke-width="2"><title>Writing beats to the buffer</title></rect>
+<text x="760.0" y="172.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">WRITE</text>
+<rect x="1021.0" y="95.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="1018.0" y="92.0" width="116.0" height="46.0" rx="23.0" fill="#e0eef6" stroke="#0072b2" stroke-width="2"><title>Packet complete</title></rect>
+<text x="1076.0" y="120.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">DONE</text>
+<rect x="1021.0" y="199.0" width="116.0" height="46.0" rx="23.0" fill="#e3e8ef"></rect>
+<rect x="1018.0" y="196.0" width="116.0" height="46.0" rx="23.0" fill="#f6e1df" stroke="#c0392b" stroke-width="2.2"><title>Overflow; left only by reset</title></rect>
+<text x="1076.0" y="224.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">ERROR</text>
+<circle cx="26.0" cy="167.0" r="6.0" fill="#1f2937"/>
+<polyline points="32.0,167.0 68.0,167.0" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="68.0,167.0 60.7,170.2 60.7,163.8" fill="#1f2937"/>
+<text x="26.0" y="155.0" font-size="10" fill="#6b7280" text-anchor="middle">reset</text>
+<rect x="24.0" y="328.0" width="26.0" height="14.0" rx="7" fill="#d1eee6" stroke="#009e73" stroke-width="1.5"></rect>
+<text x="56.0" y="339.0" font-size="10.5" fill="#6b7280" text-anchor="start">reset state</text>
+<rect x="117.8" y="328.0" width="26.0" height="14.0" rx="7" fill="#e0eef6" stroke="#0072b2" stroke-width="1.5"></rect>
+<text x="149.8" y="339.0" font-size="10.5" fill="#6b7280" text-anchor="start">state</text>
+<rect x="183.2" y="328.0" width="26.0" height="14.0" rx="7" fill="#f6e1df" stroke="#c0392b" stroke-width="1.5"></rect>
+<text x="215.2" y="339.0" font-size="10.5" fill="#6b7280" text-anchor="start">error state</text>
+<polyline points="275.9,335.0 305.9,335.0" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="305.9,335.0 297.4,338.8 297.4,331.2" fill="#1f2937"/>
+<text x="311.9" y="339.0" font-size="10.5" fill="#6b7280" text-anchor="start">golden path</text>
+<polyline points="385.9,335.0 415.9,335.0" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="415.9,335.0 409.2,338.0 409.2,332.0" fill="#c0392b"/>
+<text x="421.9" y="339.0" font-size="10.5" fill="#6b7280" text-anchor="start">into error</text>
+</svg>

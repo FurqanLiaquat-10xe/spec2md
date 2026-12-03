@@ -5,4 +5,3 @@ __pycache__/
 spec2md.toml
 .venv/
 .env
-.spec2md/

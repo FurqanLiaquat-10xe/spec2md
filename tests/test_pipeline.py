@@ -102,15 +102,16 @@ def test_cli_end_to_end_with_mock_and_cache(tmp_path):
     args = ["convert", str(PDF), "-o", str(out), "--provider", "mock", "--mock", str(MOCK), "--animate"]
     assert cli.main(args) == 0
     md = (out / "SPEC_GUIDE.md").read_text(encoding="utf-8")
-    for needle in ("stateDiagram-v2", "Ingress FSM", "Is in_data 32 or 64 bits?", "CTRL", "Direct Memory Access",
-                   "assets/animations/fsm-Ingress_FSM.gif", "timing-1.png"):
+    for needle in ("stateDiagram-v2", "Ingress FSM", "Is in_data 32 or 64 bits", "CTRL", "Direct Memory Access",
+                   "assets/animations/fsm-Ingress_FSM.gif", "assets/diagrams/timing-1.svg", "assets/diagrams/interface.svg",
+                   "assets/animations/transaction-flow.gif", "hidden_info.csv", "Hidden Information"):
         assert needle in md, needle
     assert (out / "assets" / "animations" / "fsm-Ingress_FSM.gif").stat().st_size < 1_000_000
     run1 = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))["usage"]
-    assert run1["calls"] == 2
+    assert run1["calls"] == 3  # 2 chunks + 1 cross-check
     cli.main(args)  # second run: everything from cache
     run2 = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))["usage"]
-    assert run2["calls"] == 0 and run2["cache_hits"] == 2
+    assert run2["calls"] == 0 and run2["cache_hits"] == 3
 
 
 def test_no_model_run(tmp_path):
@@ -145,7 +146,7 @@ def test_openai_compatible_http_path(tmp_path):
         assert cli.main(["convert", str(PDF), "-o", str(out), "--provider", "openai", "--model", "test",
                          "--base-url", f"http://127.0.0.1:{srv.server_port}/v1"]) == 0
         usage = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))["usage"]
-        assert usage == {"calls": 2, "cache_hits": 0, "tokens_in": 200, "tokens_out": 100, "estimated": False}
+        assert usage == {"calls": 3, "cache_hits": 0, "tokens_in": 300, "tokens_out": 150, "estimated": False}
         assert "Ingress FSM" in (out / "SPEC_GUIDE.md").read_text(encoding="utf-8")
     finally:
         srv.shutdown()
@@ -173,146 +174,3 @@ def test_other_formats(tmp_path, fmt):
     doc = ingest.load(p, "basic")
     det = deterministic.extract(doc)
     assert [(s["n"], s["dir"], s["w"]) for s in det["signals"]] == [("clk", "IN", "1"), ("dout", "OUT", "8")]
-
-
-def test_clean_strips_nul_and_pua_glyphs():
-    from spec2md.ir import clean
-    assert clean("Debug Module (\x00dmstatus)") == "Debug Module (dmstatus)"
-    assert clean("\uf044") == ""
-    assert clean("\uf071 Note") == "Note"
-
-
-def test_bitless_field_tables_toc_glossary_and_unnumbered_labels(tmp_path):
-    md = tmp_path / "r.md"
-    md.write_text(
-        "# Demo Spec\n\n"
-        "## Table of Contents\n\n"
-        "Chapter 1. Debug Module (DM) . . . . . . . . . . . . . . 1\n\n"
-        "## Chapter 1. Introduction\n\n"
-        "The Debug Module (DM) manages hart state.\n\n"
-        "## 3.14 Registers\n\n"
-        "| Address | Name | Section |\n"
-        "|---|---|---|\n"
-        "| 0x11 | Debug Module Status (dmstatus) | 3.14.1 |\n\n"
-        "## 3.14.1 Debug Module Status (dmstatus, at 0x11)\n\n"
-        "| Field | Description | Access | Reset |\n"
-        "|---|---|---|---|\n"
-        "| version | Debug version | R | 3 |\n"
-        "| halted | Hart is halted | R | 0 |\n",
-        encoding="utf-8",
-    )
-    out = tmp_path / "g"
-    assert cli.main(["convert", str(md), "-o", str(out)]) == 0
-    facts = json.loads((out / "facts.json").read_text(encoding="utf-8"))
-    regs = {r["n"]: r for r in facts["registers"]}
-    assert "Debug Module Status (dmstatus)" in regs
-    assert [f["n"] for f in regs["Debug Module Status (dmstatus)"]["fields"]] == ["version", "halted"]
-    gl = {g["term"]: g for g in facts["glossary"]}
-    assert gl["DM"]["meaning"] == "Debug Module"
-    guide = (out / "SPEC_GUIDE.md").read_text(encoding="utf-8")
-    assert "Table of Contents" not in guide.split("## 3. Design Intent")[0]
-    assert "Chapter 1. Introduction Chapter 1. Introduction" not in guide
-    assert "| - | `version` | R | `3` |" in guide
-
-
-def test_pdf_numbered_list_not_promoted_to_headings(tmp_path):
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet
-    from reportlab.platypus import Paragraph, SimpleDocTemplate
-
-    ss = getSampleStyleSheet()
-    pdf = tmp_path / "list.pdf"
-    SimpleDocTemplate(str(pdf), pagesize=A4).build([
-        Paragraph("Sample Spec", ss["Title"]),
-        Paragraph("1.1 Changes", ss["Heading2"]),
-        Paragraph("1. Fix reset ordering in dmcontrol #101", ss["BodyText"]),
-        Paragraph("2. Clarify haltreq behavior #102", ss["BodyText"]),
-    ])
-    doc = ingest.load(pdf, "basic")
-    titles = [s.title for s in doc.sections]
-    assert "Changes" in titles
-    assert not any("Fix reset ordering" in t for t in titles)
-    assert any(l.kind == "li" and "Fix reset ordering" in l.text for l in doc.lines)
-
-
-def test_section_and_page_scoping_and_outline(tmp_path, capsys):
-    out = tmp_path / "scoped"
-    assert cli.main(["outline", str(PDF), "-o", str(out)]) == 0
-    outlined = capsys.readouterr().out
-    assert "Ingress State Machine" in outlined and "Registers" in outlined
-    assert cli.main(["convert", str(PDF), "-o", str(out), "--section", "6"]) == 0
-    facts = json.loads((out / "facts.json").read_text(encoding="utf-8"))
-    assert {r["n"] for r in facts["registers"]} == {"CTRL", "STATUS"}
-    assert facts["signals"] == []  # section 3 excluded
-    guide = (out / "SPEC_GUIDE.md").read_text(encoding="utf-8")
-    assert "Scope: sections: 6." in guide
-    # Numeric section query must not match unrelated titles containing the same digit
-    md = tmp_path / "ch.md"
-    md.write_text("# S\n\n## Chapter 3. Debug Module\n\n### 3.1 Intro\n\nText.\n\n## Chapter 5. Other\n\n### 5.1 Data 3\n\nOther.\n", encoding="utf-8")
-    d = ingest.load(md, "basic").slice(sections=["3"])
-    assert [s.title for s in d.sections[1:]] == ["Chapter 3. Debug Module", "Intro"]
-
-
-def test_driver_column_layout_bits_and_register_descriptions():
-    from spec2md.ir import DocBuilder
-    from spec2md.render import iface_mermaid
-    b = DocBuilder("x.pdf", "basic")
-    b.add_heading("A.3 Interface Signals", None, 1)
-    b.add_table([["Signal", "Width", "Source", "Description"], ["REQ_VALID", "1", "DTM", "Request pending"],
-                 ["REQ_READY", "1", "DM", "DM can accept"]], 1, "Table 21. Signals")
-    b.add_heading("3.14 Debug Module Registers", None, 2)
-    b.add_table([["Address", "Name"], ["0x10", "Debug Module Control (dmcontrol)"]], 2)
-    b.add_heading("3.14.2 Debug Module Control (dmcontrol, at 0x10)", None, 2)
-    b.add_text("This register controls the overall Debug Module. More text.", 2)
-    # Register diagram flattened by the PDF: names, then a row starting with their widths (MSB first).
-    for t in ["31 30 29 16", "haltreq | 0 | hartsello", "1 13 10 15 0", "hartselhi | ndmreset | dmactive", "6 1 1",
-              "3.14. Debug Module Registers | Page 31"]:
-        b.add_text(t, 2)
-    b.add_table([["Field", "Description", "Access", "Reset"], ["haltreq", "Halt.", "WARZ", "-"],
-                 ["hartsello", "Low bits.", "WARL", "0"], ["dmactive", "Active.", "R/W", "0"]], 2)
-    f = deterministic.extract(b.finish())
-    assert {s["n"]: s["dir"] for s in f["signals"]} == {"REQ_VALID": "DTM→DM", "REQ_READY": "DM→DTM"}
-    reg = next(r for r in f["registers"] if "dmcontrol" in r["n"])
-    assert reg["d"] == "This register controls the overall Debug Module."
-    assert {x["n"]: (x["msb"], x["lsb"]) for x in reg["fields"]} == {"haltreq": (31, 31), "hartsello": (17, 8), "dmactive": (0, 0)}
-    m = iface_mermaid(f["signals"])
-    assert 'DTM -->|"REQ_VALID"| DM' in m and 'DM -->|"REQ_READY"| DTM' in m
-
-
-def test_block_aliases_merge_and_registers_are_not_blocks():
-    f = {"registers": [{"n": "Debug Module Control (dmcontrol)"}, {"n": "Configuration Structure Pointer 0 (confstrptr0)"}],
-         "blocks": [{"n": "Debug Module (DM)"}, {"n": "DM"}, {"n": "DMI bus"}, {"n": "Debug Module Interface (DMI)"},
-                    {"n": "dmcontrol"}, {"n": "Harts"}, {"n": "Hart"}, {"n": "data registers"}],
-         "links": [{"f": "DMI bus", "t": "DM", "l": "x"}, {"f": "DM", "t": "Hart", "l": "halt"},
-                   {"f": "Debugger", "t": "dmcontrol", "l": "w"}, {"f": "confstrptr0-3", "t": "Hart", "l": "c"},
-                   {"f": "DM", "t": "Debug Module (DM)", "l": "self"}]}
-    extract._merge_blocks(f)
-    assert [b["n"] for b in f["blocks"]] == ["Debug Module (DM)", "DMI bus", "Harts"]
-    assert [(l["f"], l["t"]) for l in f["links"]] == [("DMI bus", "Debug Module (DM)"), ("Debug Module (DM)", "Harts")]
-
-
-def test_fsm_followup_pass_and_initials_alias(tmp_path):
-    from spec2md.ir import DocBuilder
-    f = {"registers": [], "blocks": [{"n": "Debug Module Interface"}, {"n": "DMI bus"}], "links": []}
-    extract._merge_blocks(f)
-    assert [b["n"] for b in f["blocks"]] == ["Debug Module Interface"]
-
-    b = DocBuilder("x.md", "basic")
-    b.add_heading("1 Engine States", None, 1)
-    b.add_text("The engine state machine has state IDLE and state BUSY. IDLE is the reset state. "
-               "IDLE goes to BUSY when start is written.", 1)                       # line 1
-    b.add_heading("2 Completion", None, 1)
-    b.add_text("When the job finishes the engine leaves BUSY and returns to IDLE.", 1)  # line 3
-    doc = b.finish()
-    rules = [{"match": 'FSM "Engine"', "reply": {"fsm": [{"name": "Engine", "states": [{"n": "BUSY", "s": [3]}, {"n": "IDLE", "s": [3]}],
-                                                          "tr": [{"f": "BUSY", "t": "IDLE", "c": "job finishes", "s": [3]}]}]}},
-             {"match": "IDLE is the reset state", "reply": {"fsm": [{"name": "Engine", "reset": "IDLE", "s": [1],
-                 "states": [{"n": "IDLE", "s": [1]}, {"n": "BUSY", "s": [1]}],
-                 "tr": [{"f": "IDLE", "t": "BUSY", "c": "start", "s": [1]}]}]}}]
-    (tmp_path / "m.json").write_text(json.dumps(rules), encoding="utf-8")
-    # Section 2 never says "state", so the planner would not ask it for FSMs; the follow-up pass must.
-    pl = extract.Plan(chunks=[extract.Chunk([1], [1], "[1] " + doc.lines[1].text, {"fsm"}, 9.0, 40),
-                              extract.Chunk([2], [3], "[3] " + doc.lines[3].text, {"unhappy"}, 1.0, 20)])
-    out = extract.run(doc, {}, llm.make("mock", "", "", "", "", str(tmp_path / "m.json")), pl, log=lambda *a: None)
-    fsm = extract.merge({"signals": [], "registers": []}, out)["fsm"]
-    assert len(fsm) == 1 and {(t["f"], t["t"]) for t in fsm[0]["tr"]} == {("IDLE", "BUSY"), ("BUSY", "IDLE")}

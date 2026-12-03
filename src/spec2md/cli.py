@@ -9,10 +9,11 @@ import time
 import tomllib
 from pathlib import Path
 
-from . import __version__, assemble, deterministic, extract, ingest, ir, llm
+from . import __version__, analysis, assemble, deterministic, extract, ingest, llm
 
 DEFAULTS = {"provider": "none", "model": "", "base_url": "", "api_key_env": "", "command": "", "mock": "",
-            "budget": 60000, "chunk_tokens": 3000, "parser": "auto", "vlm": False, "animate": False, "rpm": 0}
+            "budget": 60000, "chunk_tokens": 0, "parser": "auto", "vlm": False, "animate": False, "rpm": 0,
+            "fallback_models": "", "max_wait": 300, "crosscheck": True}
 
 
 def _safe_console() -> None:
@@ -66,21 +67,23 @@ def _args(argv):
     c.add_argument("--command", help='for --provider command: any CLI that reads stdin, e.g. "llm -m gemini-flash"')
     c.add_argument("--mock", help="for --provider mock: JSON reply file")
     c.add_argument("--budget", type=int, help="max input tokens sent to the model (default 60000)")
-    c.add_argument("--chunk-tokens", type=int, help="max tokens per model call (default 3000)")
-    c.add_argument("--rpm", type=float, help="max requests per minute (use for free tiers, e.g. 10)")
+    c.add_argument("--chunk-tokens", type=int, help="max tokens per model call (default: 12000 Gemini, 8000 other big-context clouds, 3000 others)")
+    c.add_argument("--rpm", type=float, help="max requests per minute to start with (it also adapts automatically)")
+    c.add_argument("--fallback-models", help="comma-separated models to switch to on quota/overload errors "
+                                             "(default with auto-pick: same family, e.g. Flash-Lite)")
+    c.add_argument("--max-wait", type=float, help="longest single wait for a rate limit, seconds (default 300)")
+    c.add_argument("--no-crosscheck", dest="crosscheck", action="store_false", default=None,
+                   help="skip the final cross-check call that looks for hidden gaps across sections")
     c.add_argument("--animate", action="store_true", default=None, help="write GIF walkthroughs")
-    c.add_argument("--section", action="append", help="convert only matching chapter/section(s), e.g. --section 3 --section A.3 (repeatable)")
-    c.add_argument("--pages", help="convert only these 1-based pages, e.g. 17-52 or 17-52,106")
-    c.add_argument("--spec-url", help="link citations to this URL (e.g. the published PDF) instead of the local file")
+    c.add_argument("--answers", help="a hidden_info.csv with your Answer/Status columns filled in (answers in the output "
+                                     "folder's own hidden_info.csv are kept automatically)")
+    c.add_argument("--section", action="append", help="convert only this chapter/section and its subsections, "
+                                                      "e.g. --section 3 --section A.3 (repeatable)")
     c.add_argument("--dry-run", action="store_true", help="show what would be sent and the token estimate; call no model")
     c.add_argument("--no-cache", action="store_true", help="ignore cached model answers")
 
     i = sub.add_parser("ingest", help="parse only; write doc.json and a raw Markdown dump")
     common(i)
-
-    o = sub.add_parser("outline", help="list chapters and sections with page numbers and token counts")
-    common(o)
-    o.add_argument("--depth", type=int, default=3, help="max heading level to show (default 3)")
 
     sub.add_parser("providers", help="list supported providers and which API keys are set")
 
@@ -123,61 +126,6 @@ def _models(a, cfg) -> int:
     return 0
 
 
-def _parse_pages(raw: str) -> set[int]:
-    pages: set[int] = set()
-    for part in raw.split(","):
-        part = part.strip()
-        if not part:
-            continue
-        if "-" in part:
-            a, b = part.split("-", 1)
-            lo, hi = int(a), int(b)
-            pages.update(range(min(lo, hi), max(lo, hi) + 1))
-        else:
-            pages.add(int(part))
-    return pages
-
-
-def _load_or_cache(spec: Path, work: Path, parser: str, vlm: bool, no_cache: bool, log) -> ir.SpecDoc:
-    st = spec.stat()
-    sig = {"path": str(spec.resolve()), "size": st.st_size, "mtime_ns": st.st_mtime_ns, "parser": parser, "vlm": vlm}
-    doc_f, sig_f = work / "doc.json", work / "doc.meta.json"
-    if not no_cache and doc_f.exists() and sig_f.exists():
-        try:
-            if json.loads(sig_f.read_text(encoding="utf-8")) == sig:
-                doc = ir.SpecDoc.from_json(doc_f.read_text(encoding="utf-8"))
-                log(f"[1/5] Loaded cached parse for {spec.name} ({doc.pages} pages, {len(doc.sections) - 1} sections, {doc.parser})")
-                return doc
-        except Exception:  # noqa: BLE001
-            pass
-    log(f"[1/5] Parsing {spec.name} ...")
-    doc = ingest.load(spec, parser, vlm)
-    doc_f.write_text(doc.to_json(), encoding="utf-8")
-    sig_f.write_text(json.dumps(sig), encoding="utf-8")
-    log(f"      {doc.pages} pages, {len(doc.sections) - 1} sections, {len(doc.tables)} tables, {len(doc.lines)} lines ({doc.parser})")
-    return doc
-
-
-def _outline(doc: ir.SpecDoc, depth: int) -> int:
-    tok_by_sec: dict[int, int] = {}
-    for ln in doc.lines:
-        tok_by_sec[ln.sec] = tok_by_sec.get(ln.sec, 0) + llm.est_tokens(ln.text)
-    print(f"{doc.title} ({doc.pages} pages, {len(doc.sections) - 1} sections, ~{sum(tok_by_sec.values())} tokens)\n")
-    for i, s in enumerate(doc.sections[1:], 1):
-        if s.level > depth:
-            continue
-        # Roll up token count of this section + its descendants
-        sub = tok_by_sec.get(i, 0)
-        for j in range(i + 1, len(doc.sections)):
-            if doc.sections[j].level <= s.level:
-                break
-            sub += tok_by_sec.get(j, 0)
-        indent = "  " * max(0, s.level - 1)
-        name = f"{s.num} {s.title}" if s.num else s.title
-        print(f"p.{s.page:3d}  {indent}{name}  (~{sub} tok)")
-    return 0
-
-
 def main(argv=None) -> int:
     _safe_console()
     llm.load_dotenv(Path.cwd() / ".env", Path.home() / ".spec2md.env")
@@ -188,7 +136,7 @@ def main(argv=None) -> int:
     if a.cmd == "models":
         return _models(a, cfg)
     for k in ("parser", "vlm", "provider", "model", "base_url", "api_key_env", "command", "mock", "budget",
-              "chunk_tokens", "animate", "rpm"):
+              "chunk_tokens", "animate", "rpm", "fallback_models", "max_wait", "crosscheck"):
         v = getattr(a, k, None)
         if v is not None:
             cfg[k] = v
@@ -201,9 +149,10 @@ def main(argv=None) -> int:
     log = lambda *x: print(*x, file=sys.stderr, flush=True)  # noqa: E731
 
     t0 = time.time()
-    doc = _load_or_cache(spec, work, cfg["parser"], bool(cfg["vlm"]), bool(getattr(a, "no_cache", False)), log)
-    if a.cmd == "outline":
-        return _outline(doc, int(a.depth))
+    log(f"[1/5] Parsing {spec.name} ...")
+    doc = ingest.load(spec, cfg["parser"], bool(cfg["vlm"]))
+    (work / "doc.json").write_text(doc.to_json(), encoding="utf-8")
+    log(f"      {doc.pages} pages, {len(doc.sections) - 1} sections, {len(doc.tables)} tables, {len(doc.lines)} lines ({doc.parser})")
     if a.cmd == "ingest":
         raw = []
         for ln in doc.lines:
@@ -213,25 +162,20 @@ def main(argv=None) -> int:
         log(f"Wrote {out / 'raw.md'}")
         return 0
 
-    scope_parts = []
-    if a.section or a.pages:
+    if getattr(a, "section", None):
         try:
-            page_set = _parse_pages(a.pages) if a.pages else None
-            doc = doc.slice(sections=a.section, pages=page_set)
+            doc = doc.slice(a.section)
         except ValueError as e:
             raise SystemExit(str(e))
-        if a.section:
-            scope_parts.append("sections: " + ", ".join(a.section))
-        if a.pages:
-            scope_parts.append("pages: " + a.pages)
-        log(f"      Scoped to {'; '.join(scope_parts)} -> {len(doc.sections) - 1} sections, {len(doc.tables)} tables, {len(doc.lines)} lines")
+        log(f"      scoped to section(s) {', '.join(a.section)}: {len(doc.sections) - 1} sections, "
+            f"{len(doc.tables)} tables, {len(doc.lines)} lines")
 
     log("[2/5] Zero-token extraction (tables, signals, registers, glossary) ...")
     det = deterministic.extract(doc)
     log(f"      {len(det['signals'])} signals, {len(det['registers'])} registers, {len(det['glossary'])} glossary terms")
 
-    pl = extract.plan(doc, det["table_kinds"], need_signals=not det["signals"],
-                      chunk_tokens=int(cfg["chunk_tokens"]), budget=int(cfg["budget"]))
+    chunk = int(cfg["chunk_tokens"] or llm.default_chunk(cfg["provider"]))
+    pl = extract.plan(doc, det["table_kinds"], need_signals=not det["signals"], chunk_tokens=chunk, budget=int(cfg["budget"]))
     whole = sum(llm.est_tokens(l.text) for l in doc.lines)
     sent = sum(c.tokens for c in pl.chunks)
     log(f"[3/5] Model plan: {len(pl.chunks)} calls, ~{pl.total_tokens} input tokens incl. instructions; "
@@ -248,8 +192,10 @@ def main(argv=None) -> int:
         key = os.environ.get(cfg["api_key_env"], "")
         if not key:
             raise SystemExit(f"Env var {cfg['api_key_env']} is empty")
+    fb = [m.strip() for m in str(cfg["fallback_models"] or "").split(",") if m.strip()] or None
     provider = llm.make(cfg["provider"], cfg["model"], cfg["base_url"], key, cfg["command"], cfg["mock"],
-                        cache_dir=None if a.no_cache else work / "cache", rpm=float(cfg["rpm"] or 0), log=log)
+                        cache_dir=None if a.no_cache else work / "cache", rpm=float(cfg["rpm"] or 0), log=log,
+                        fallbacks=fb, max_wait=float(cfg["max_wait"] or 300))
     if provider.enabled:
         llm_facts = extract.run(doc, det, provider, pl, log=log)
     else:
@@ -259,12 +205,16 @@ def main(argv=None) -> int:
     if not facts.get("tldr"):
         facts["tldr"] = extract.tldr_fallback(doc)
     facts["table_kinds"] = {str(k): v for k, v in det["table_kinds"].items()}
+    log("      analysing requirements, dependencies, errors and gaps ...")
+    analysis.run(doc, facts, provider if provider.enabled else None, bool(cfg["crosscheck"]), log=log)
+    log(f"      {len(facts['requirements'])} requirements, {len(facts['relations'])} dependencies, "
+        f"{len(facts['errors'])} error conditions, {len(facts['gaps'])} gaps")
     (out / "facts.json").write_text(json.dumps(facts, indent=1, ensure_ascii=False), encoding="utf-8")
 
     log("[4/5] Rendering diagrams" + (" and animations" if cfg["animate"] else "") + " ...")
     meta = {"version": __version__, "provider": provider.name, "model": provider.model if provider.enabled else "",
-            "usage": provider.usage.as_dict(), "plan": pl, "scope": "; ".join(scope_parts),
-            "spec_url": getattr(a, "spec_url", None) or ""}
+            "usage": provider.usage.as_dict(), "plan": pl, "answers": getattr(a, "answers", None),
+            "scope": ", ".join(getattr(a, "section", None) or [])}
     guide = assemble.build(doc, facts, out, spec, meta, bool(cfg["animate"]))
     (work / "run.json").write_text(json.dumps({"provider": provider.name, "model": provider.model,
                                                "usage": provider.usage.as_dict(), "calls": provider.usage.log,

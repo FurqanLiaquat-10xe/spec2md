@@ -66,85 +66,34 @@ class SpecDoc:
     def section_text(self, sec: int) -> str:
         return "\n".join(l.text for l in self.lines if l.sec == sec)
 
-    def match_sections(self, queries: list[str]) -> set[int]:
-        """Return section indices matching any query (number, chapter/appendix, or title substring) plus their subtrees."""
-        matched: set[int] = set()
-        for raw_q in queries:
-            q = raw_q.strip().lstrip("§").strip()
-            if not q:
-                continue
-            ql = q.lower()
-            is_num_query = bool(re.match(r"^(?:\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)$", q, re.I))
-            ch_re = re.compile(rf"^(?:chapter|appendix)\s+{re.escape(q)}(?:\b|[:.])", re.I)
-            for i, s in enumerate(self.sections):
-                if i == 0:
-                    continue
-                nl = s.num.lower()
-                tl = s.title.lower()
-                hit = (
-                    (nl and (nl == ql or nl.startswith(ql + ".")))
-                    or bool(ch_re.match(s.title))
-                    or (not is_num_query and (ql in tl or ql in f"{nl} {tl}".strip()))
-                )
-                if hit:
-                    matched.add(i)
-                    for j in range(i + 1, len(self.sections)):
-                        if self.sections[j].level <= s.level:
-                            break
-                        matched.add(j)
-        return matched
+    def _span(self, num: str) -> range:
+        """Sections of chapter/section `num` (e.g. "3", "A.3"), as a contiguous range of section indexes.
+        Numbered list items can parse as headings ("3 Do at least one of:"), so the span runs from the
+        "Chapter 3." heading (or the first 3.x section) to the last 3.x section, not over every "3"."""
+        kids = [s.idx for s in self.sections if s.num.startswith(num + ".")]
+        if not kids:
+            exact = [s.idx for s in self.sections if s.num == num]
+            if not exact:
+                raise ValueError(f"No section numbered {num}")
+            return range(exact[0], exact[0] + 1)
+        head = re.compile(rf"^(chapter|appendix)\s+{re.escape(num)}\b", re.I)
+        lo = next((s.idx for s in self.sections[kids[0]::-1] if head.match(s.title)), kids[0])
+        return range(lo, kids[-1] + 1)
 
-    def slice(self, sections: list[str] | None = None, pages: set[int] | None = None) -> "SpecDoc":
-        """Return a new SpecDoc restricted to the selected sections and/or 1-based pages, preserving PDF page numbers."""
-        keep_secs = self.match_sections(sections) if sections else None
-        if sections and not keep_secs:
-            raise ValueError(f"No sections matched: {', '.join(sections)}")
-
-        def keep_line(ln: Line) -> bool:
-            if keep_secs is not None and ln.sec not in keep_secs:
-                return False
-            if pages is not None and ln.page not in pages:
-                return False
-            return True
-
-        kept_lines = [l for l in self.lines if keep_line(l)]
-        if not kept_lines:
-            raise ValueError("Selected section/page filter matched no content.")
-        used_old_secs = {l.sec for l in kept_lines}
-        if keep_secs is not None:
-            used_old_secs |= keep_secs
-
-        new_secs = [Section(0, "", "Front matter", 0, self.sections[0].page)]
-        sec_map = {0: 0}
-        for old in self.sections[1:]:
-            if old.idx in used_old_secs:
-                ni = len(new_secs)
-                sec_map[old.idx] = ni
-                new_secs.append(Section(ni, old.num, old.title, old.level, old.page, -1))
-
-        new_lines: list[Line] = []
-        line_map: dict[int, int] = {}
-        for old_l in kept_lines:
-            nid = len(new_lines)
-            line_map[old_l.id] = nid
-            ns = sec_map.get(old_l.sec, 0)
-            new_lines.append(Line(nid, old_l.page, ns, old_l.text, old_l.kind))
-            if old_l.kind == "h" and new_secs[ns].line_id == -1:
-                new_secs[ns].line_id = nid
-
-        new_tables: list[Table] = []
-        for t in self.tables:
-            if not t.line_ids or t.line_ids[0] not in line_map:
-                continue
-            rows, lids = [], [line_map[t.line_ids[0]]]
-            for r, oid in zip(t.rows, t.line_ids[1:]):
-                if oid in line_map:
-                    rows.append(r)
-                    lids.append(line_map[oid])
-            if rows:
-                new_tables.append(Table(len(new_tables), t.page, sec_map.get(t.sec, 0), t.caption, t.header, rows, lids))
-
-        return SpecDoc(self.source, self.title, self.pages, self.parser, new_secs, new_lines, new_tables)
+    def slice(self, sections: list[str]) -> "SpecDoc":
+        """Only the given chapters/sections (with their subsections); line and table IDs are renumbered."""
+        keep = sorted({i for n in sections for i in self._span(n)})
+        smap = {old: new for new, old in enumerate(keep, 1)}
+        lines = [l for l in self.lines if l.sec in smap]
+        lmap = {l.id: new for new, l in enumerate(lines)}
+        out = SpecDoc(self.source, self.title, self.pages, self.parser, [Section(0, "", "Front matter", 0, 1)])
+        out.sections += [Section(smap[s.idx], s.num, s.title, s.level, s.page, lmap.get(s.line_id, -1))
+                         for s in self.sections if s.idx in smap]
+        out.lines = [Line(lmap[l.id], l.page, smap[l.sec], l.text, l.kind) for l in lines]
+        tables = [t for t in self.tables if t.sec in smap]
+        out.tables = [Table(i, t.page, smap[t.sec], t.caption, t.header, t.rows, [lmap[x] for x in t.line_ids])
+                      for i, t in enumerate(tables)]
+        return out
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False)
@@ -160,11 +109,8 @@ class SpecDoc:
         )
 
 
-_JUNK = re.compile(r"[\x00-\x08\x0e-\x1f\x7f\u00ad\u200b-\u200d\ufeff\ue000-\uf8ff]")
-
-
 def clean(text: str) -> str:
-    text = _JUNK.sub("", text)
+    text = text.replace("­", "").replace("​", "")
     text = re.sub(r"[ \t\r\f\v]+", " ", text)
     return text.strip()
 

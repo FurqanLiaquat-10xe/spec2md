@@ -100,9 +100,8 @@ def _docling(path: Path, vlm: bool) -> SpecDoc:
 def _pdf(path: Path) -> SpecDoc:
     import pdfplumber
 
-    raw: list[list[tuple]] = []  # per page: (top, kind, payload, size, bold, font)
+    raw: list[list[tuple]] = []  # per page: (top, kind, payload, size, bold)
     sizes: list[float] = []
-    fonts: collections.Counter[str] = collections.Counter()
     with pdfplumber.open(str(path)) as pdf:
         for page in pdf.pages:
             items = []
@@ -119,27 +118,19 @@ def _pdf(path: Path) -> SpecDoc:
                 chars = ln.get("chars") or []
                 size = statistics.median([c["size"] for c in chars]) if chars else 0
                 bold = bool(chars) and sum("bold" in c.get("fontname", "").lower() for c in chars) > len(chars) / 2
-                font = ""
-                if chars:
-                    fn = collections.Counter(c.get("fontname", "").split("+")[-1] for c in chars).most_common(1)[0][0]
-                    font = fn.split("-")[0].lower()
-                w = max(1, len(ln["text"]) // 20)
-                sizes.extend([size] * w)
-                if font:
-                    fonts[font] += w
-                items.append((ln["top"], "line", ln["text"], size, bold, font))
+                sizes.extend([size] * max(1, len(ln["text"]) // 20))
+                items.append((ln["top"], "line", ln["text"], size, bold))
             for t in tables:
-                items.append((t.bbox[1], "table", t.extract(), 0, False, ""))
+                items.append((t.bbox[1], "table", t.extract(), 0, False))
             items.sort(key=lambda x: x[0])
             raw.append(items)
     body = statistics.median(sizes) if sizes else 10.0
-    body_font = fonts.most_common(1)[0][0] if fonts else ""
 
     # Repeated headers/footers: same normalised text on many pages.
     norm = lambda s: re.sub(r"\d+", "#", s.strip().lower())  # noqa: E731
     counts = collections.Counter()
     for items in raw:
-        counts.update({norm(t) for _, k, t, _, _, _ in items if k == "line"})
+        counts.update({norm(t) for _, k, t, _, _ in items if k == "line"})
     npages = len(raw)
     boiler = {k for k, v in counts.items() if npages >= 3 and v >= max(3, 0.4 * npages)}
 
@@ -147,65 +138,39 @@ def _pdf(path: Path) -> SpecDoc:
     caption = ""
     for pno, items in enumerate(raw, 1):
         para, para_kind = "", "p"
-        pending_head: tuple[float, float, str, int | None] | None = None
-
-        def flush_head():
-            nonlocal pending_head
-            if pending_head is not None:
-                _, _, htxt, hlvl = pending_head
-                b.add_heading(htxt, hlvl, pno)
-                pending_head = None
 
         def flush():
             nonlocal para, para_kind
-            flush_head()
             if para:
                 b.add_text(para, pno, para_kind)
             para, para_kind = "", "p"
 
-        for top, kind, payload, size, bold, font in items:
+        for _, kind, payload, size, bold in items:
             if kind == "table":
                 flush()
                 b.add_table(payload, pno, caption)
                 caption = ""
                 continue
             text = clean(payload)
-            if not text or norm(text) in boiler or PAGE_NO.match(text):
-                continue
-            hm = HEADING_NUM.match(text)
-            num_head = bool(
-                hm
-                and not hm.group(1).startswith("0")
-                and not re.match(r"^\d+(\.\d+)?\s*(ns|mhz|ghz|v|%)\b", text, re.I)
-                and (
-                    size >= body * 1.12
-                    or bold
-                    or (size >= body * 0.98 and font and body_font and font != body_font)
-                    or ("." in hm.group(1) and size >= body * 0.98)
-                )
-            )
-            is_head = (
-                len(text) < 90
-                and any(c.isalnum() for c in text)
-                and not text.endswith((".", ",", ";", ":"))
-                and not re.search(r"(\.\s*){4,}", text)
-                and (num_head or (size >= body * 1.25 and len(text.split()) <= 12))
+            if not text or norm(text) in boiler or PAGE_NO.match(text) or not re.search(r"\w", text):
+                continue  # no letter or digit: an icon glyph (e.g. a note-box symbol), not text
+            # "3. If x is set:" at body size is a numbered list item, not chapter 3.
+            top_level = re.match(r"^\d+\.?\s", text) is not None
+            is_head = len(text) < 90 and not text.endswith((".", ",", ";", ":")) and (
+                (HEADING_NUM.match(text) and (size >= body * (1.15 if top_level else 0.98) or bold)
+                 and not re.match(r"^\d+(\.\d+)?\s*(ns|mhz|ghz|v|%)\b", text, re.I))
+                or (size >= body * 1.25 and len(text.split()) <= 12)
             )
             if is_head:
-                if (
-                    pending_head is not None
-                    and abs(top - pending_head[0]) <= size * 1.8
-                    and abs(size - pending_head[1]) < 0.5
-                    and not hm
-                    and not re.match(r"^(Chapter|Appendix|Section|Part)\b", text, re.I)
-                ):
-                    pending_head = (top, size, pending_head[2] + " " + text, pending_head[3])
-                else:
-                    flush()
-                    lvl = None if hm else (1 if size >= body * 1.6 else 2)
-                    pending_head = (top, size, text, lvl)
+                flush()
+                last = b.doc.lines[-1] if b.doc.lines else None
+                if last and last.kind == "h" and last.page == pno and last.text.count("(") > last.text.count(")"):
+                    last.text += " " + text  # a long title wrapped mid-parenthesis: "... (non-ISA" + "extension)"
+                    b.doc.sections[-1].title += " " + text
+                    continue
+                lvl = None if HEADING_NUM.match(text) else (1 if size >= body * 1.6 else 2)
+                b.add_heading(text, lvl, pno)
                 continue
-            flush_head()
             if CAPTION.match(text):
                 flush()
                 caption = text
@@ -406,7 +371,6 @@ def pdf_figures(path: Path, out_dir: Path, pages: set[int]) -> list[dict]:
     import pdfplumber
 
     figs = []
-    out_dir.mkdir(parents=True, exist_ok=True)
     with pdfplumber.open(str(path)) as pdf:
         for pno in sorted(p for p in pages if 1 <= p <= len(pdf.pages)):
             page = pdf.pages[pno - 1]
@@ -417,8 +381,100 @@ def pdf_figures(path: Path, out_dir: Path, pages: set[int]) -> list[dict]:
                     continue  # ponytail: raster figures only; a vector drawing stays a page link
                 im = max(above, key=lambda i: i["bottom"])
                 box = (max(0, im["x0"]), max(0, im["top"]), min(page.width, im["x1"]), min(page.height, im["bottom"]))
+                out_dir.mkdir(parents=True, exist_ok=True)
                 f = out_dir / f"figure-{m.group(1)}.png"
                 page.crop(box).to_image(resolution=150).save(str(f))
                 cap = re.split(r"(?<=[a-z0-9)])\.\s", clean(m.group(2)), maxsplit=1)[0].rstrip(".")
                 figs.append({"n": int(m.group(1)), "cap": cap, "page": pno, "file": f})
+    return figs
+
+
+def _grid_fields(nums: list[dict], names: list[dict]) -> list[tuple[str, int, int]]:
+    """One row of a register figure. Bit numbers sit on a uniform grid, so x maps to a bit. A 1-bit field
+    prints one number and a wider one its msb and lsb, so "19 18" alone could be one field or two; the
+    boundary between two names is the printed pair (k, k-1) closest to halfway between their centres."""
+    bits = [(int(w["text"]), (w["x0"] + w["x1"]) / 2) for w in nums]
+    cells = [(w["text"], (w["x0"] + w["x1"]) / 2) for w in names]
+    (b0, x0), (b1, x1) = bits[0], bits[-1]
+    if len(cells) == 1:
+        return [(cells[0][0], b0, b1)] if b0 >= b1 else []
+    if b0 <= b1 or x1 <= x0:
+        return []
+    at = lambda x: b0 - (x - x0) * (b0 - b1) / (x1 - x0)  # noqa: E731
+    have = {b for b, _ in bits}
+    out, hi = [], b0
+    for (n, cx), (_, nx) in zip(cells, cells[1:]):
+        lo_c, hi_c = at(nx), at(cx)
+        ks = [k for k in have if k - 1 in have and k <= hi and lo_c <= k - 0.5 <= hi_c + 0.5]
+        if not ks:
+            return []
+        k = min(ks, key=lambda k: abs(k - 0.5 - (lo_c + hi_c) / 2))
+        out.append((n, hi, k))
+        hi = k - 1
+    return out + [(cells[-1][0], hi, b1)] if hi >= b1 else []
+
+
+def _cells(row: list[dict]) -> list[dict]:
+    """Words of a field-name row; words closer than a normal space belong to one name ("Synchronous Exceptions")."""
+    out: list[dict] = []
+    for w in row:
+        if out and w["x0"] - out[-1]["x1"] < 6:
+            out[-1] = {"text": out[-1]["text"] + " " + w["text"], "x0": out[-1]["x0"], "x1": w["x1"], "top": w["top"]}
+        else:
+            out.append(dict(w))
+    return out
+
+
+def pdf_register_figures(path: Path, pages: set[int]) -> dict[int, list[tuple[str, int, int]]]:
+    """Register layouts drawn as figures instead of field tables (e.g. the RISC-V privileged spec):
+    rows of bit numbers, each above a row of field names (and sometimes a row of widths), then a
+    "Figure N. ..." caption. Returns {figure number: [(field, msb, lsb), ...]} with fields MSB first."""
+    import pdfplumber
+
+    digits = lambda r: bool(r) and all(w["text"].isdigit() for w in r)  # noqa: E731
+    figs: dict[int, list] = {}
+    with pdfplumber.open(str(path)) as pdf:
+        for pno in sorted(p for p in pages if 1 <= p <= len(pdf.pages)):
+            rows: list[list[dict]] = []
+            for w in sorted(pdf.pages[pno - 1].extract_words(), key=lambda w: (round(w["top"]), w["x0"])):
+                if rows and abs(rows[-1][0]["top"] - w["top"]) < 2:
+                    rows[-1].append(w)
+                else:
+                    rows.append([w])
+            rows.append([])
+            fields: list = []
+            used: set[int] = set()
+            for i, row in enumerate(rows[:-1]):
+                m = FIG_CAPTION.match(" ".join(w["text"] for w in row))
+                if m:
+                    # Keep only a clean layout: contiguous fields down to bit 0.
+                    if fields and fields[-1][2] == 0 and all(a[2] == b[1] + 1 for a, b in zip(fields, fields[1:])):
+                        figs[int(m.group(1))] = fields
+                    fields = []
+                    continue
+                if i in used:
+                    continue
+                names = _cells(rows[i + 1])
+                if digits(row) and (digits(rows[i + 1]) or len(row) < 2):
+                    continue  # a widths row, or bit numbers of a row drawn differently: no field names here
+                if not (digits(row) and names and names[0]["top"] - row[0]["top"] < 25
+                        and not FIG_CAPTION.match(" ".join(c["text"] for c in names))):
+                    fields = []  # text in between: what came before was not this caption's figure
+                    continue
+                used.add(i + 1)
+                wrow = rows[i + 2] if i + 2 < len(rows) else []
+                span = int(row[0]["text"]) - int(row[-1]["text"]) + 1
+                if (digits(wrow) and len(wrow) == len(names) and wrow[0]["top"] - names[0]["top"] < 25
+                        and sum(int(w["text"]) for w in wrow) == span):  # else it is the next row's bit numbers
+                    used.add(i + 2)  # widths under the names: exact, even when the bit grid is not uniform
+                    hi, got = int(row[0]["text"]), []
+                    for c, w in zip(names, wrow):
+                        got.append((c["text"], hi, hi - int(w["text"]) + 1))
+                        hi -= int(w["text"])
+                else:
+                    got = _grid_fields(row, names)
+                # A field split across two rows (VGEIN = 17:16 + 15:12) is one field.
+                if got and fields and fields[-1][0] == got[0][0] and fields[-1][2] == got[0][1] + 1:
+                    got[0] = (got[0][0], fields.pop()[1], got[0][2])
+                fields += got
     return figs
