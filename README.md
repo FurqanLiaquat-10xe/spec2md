@@ -63,6 +63,27 @@ A dense state machine is drawn as one small figure per event:
 
 <img src="docs/images/hypervisor-register-hstatus.svg" alt="hstatus bit fields" width="100%">
 
+**Self-check quiz**: 5 of the 44 multiple-choice questions generated for this chapter (all in the guide and in
+`quiz.csv`). Each answer is a fact that passed the final check against the spec, with its page:
+
+1. (Scenario) Start in `VU-mode`. First, a trap is delegated by medeleg/mideleg and further by hedeleg/hideleg.
+   Then a trap is not delegated by medeleg/mideleg. Which mode is the hart in now?<br>
+   A. `M-mode` · B. `HS-mode` · C. `U-mode` · D. `VS-mode`
+   <details><summary>Answer</summary>A. <code>VU-mode</code> → <code>VS-mode</code> → <code>M-mode</code> (p.188, §15.6.2)</details>
+2. (State machine) In `VS-mode`, a trap is delegated by medeleg/mideleg and further by hedeleg/hideleg. Which mode is next?<br>
+   A. `M-mode` · B. `VS-mode` · C. `U-mode` · D. `VU-mode`
+   <details><summary>Answer</summary>B. It stays in <code>VS-mode</code> (p.188, §15.6.2)</details>
+3. (Cause and effect) What does `hstatus.VTSR` do when SRET is attempted in VS-mode?<br>
+   A. It overrides `satp` · B. It causes a virtual-instruction exception · C. It sets `V` · D. It sets `hip.VSEIP`
+   <details><summary>Answer</summary>B. "When VTSR=1, an attempt in VS-mode to execute SRET raises a virtual-instruction exception." (p.159, §15.2.1)</details>
+4. (Priority) `LCOFI`, `SEI`, `SGEI`, `SSI`, `STI`, `VSEI`, `VSSI` and `VSTI` are all pending for HS-mode. In what order are they handled (highest first)?<br>
+   A. SSI > SEI > STI > SGEI > VSEI > VSSI > VSTI > LCOFI · B. SEI > SSI > STI > SGEI > VSEI > VSSI > VSTI > LCOFI<br>
+   C. LCOFI > VSTI > VSSI > VSEI > SGEI > STI > SSI > SEI · D. SEI > SSI > STI > SGEI > VSEI > VSSI > LCOFI > VSTI
+   <details><summary>Answer</summary>B (p.164, §15.2.3)</details>
+5. (Register) Which bit of `hip` holds `SGEIP`?<br>
+   A. 10 · B. 2 · C. 12 · D. 6
+   <details><summary>Answer</summary>C. Bit 12 (p.163, §15.2.3)</details>
+
 ### Timing diagrams
 
 Timing diagrams are drawn when the spec describes cycle-level behaviour. The two RISC-V chapters above define no waveforms, so none are drawn for them: spec2md never invents a waveform. The bundled example spec does define one:
