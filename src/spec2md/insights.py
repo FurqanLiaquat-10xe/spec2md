@@ -519,7 +519,7 @@ def mcqs(facts: dict) -> list[dict]:
     out: list[dict] = []
     ok = [x for x in facts.get("relations", []) if not x.get("chk") and (x.get("src") == "model" or x.get("conf") == "high")]
 
-    def add(kind, q, right, wrong, s, why, cap):
+    def add(kind, q, right, wrong, s, why, cap, walk=None):
         h = int(hashlib.md5(q.encode()).hexdigest(), 16)
         r = _plain(right)  # an option that contains the answer (or is contained in it) would also be right
         pool = sorted({w for w in wrong if w and _plain(w) not in r and r not in _plain(w)})
@@ -528,7 +528,8 @@ def mcqs(facts: dict) -> list[dict]:
         opts = [pool[(h + i) % len(pool)] for i in range(min(3, len(pool)))]
         k = h % (len(opts) + 1)
         opts.insert(k, right)
-        out.append({"kind": kind, "q": q, "opts": opts, "ans": k, "why": why, "s": list(s or [])[:3]})
+        out.append({"kind": kind, "q": q, "opts": opts, "ans": k, "why": why, "s": list(s or [])[:3],
+                    **({"walk": walk} if walk else {})})
 
     # 1. state machines: one step, then two steps along the main path (a scenario)
     for m in facts.get("fsm", []):
@@ -544,7 +545,8 @@ def mcqs(facts: dict) -> list[dict]:
                 continue
             asked.add((t["c"].lower(), t["t"]))
             add("State machine", f"In **{name}**, it is in `{t['f']}` and this happens: {t['c']}. Which state is it in next?",
-                f"`{t['t']}`", [f"`{s}`" for s in states], t.get("s"), f"`{t['f']}` → `{t['t']}` when {t['c']}.", 10)
+                f"`{t['t']}`", [f"`{s}`" for s in states], t.get("s"), f"`{t['f']}` → `{t['t']}` when {t['c']}.", 10,
+                {"fsm": m.get("name"), "path": [t["f"], t["t"]], "tr": [t]})
         step = {(t["f"], t["t"]): t for t in uniq}
         p = m.get("path") or []
         for a, b, c in zip(p, p[1:], p[2:]):
@@ -552,7 +554,7 @@ def mcqs(facts: dict) -> list[dict]:
                 t1, t2 = step[(a, b)], step[(b, c)]
                 add("Scenario", f"In **{name}**, start in `{a}`. First: {t1['c']}. Then: {t2['c']}. Which state is it in now?",
                     f"`{c}`", [f"`{s}`" for s in states], (t1.get("s") or [])[:1] + (t2.get("s") or [])[:1],
-                    f"`{a}` → `{b}` → `{c}`.", 5)
+                    f"`{a}` → `{b}` → `{c}`.", 5, {"fsm": m.get("name"), "path": [a, b, c], "tr": [t1, t2]})
     # 2. cause and effect: what an event or field does; what can raise an error
     eff = defaultdict(set)
     for x in ok:

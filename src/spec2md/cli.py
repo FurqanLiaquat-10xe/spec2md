@@ -13,7 +13,7 @@ from . import __version__, analysis, assemble, deterministic, extract, ingest, l
 
 DEFAULTS = {"provider": "none", "model": "", "base_url": "", "api_key_env": "", "command": "", "mock": "",
             "budget": 60000, "chunk_tokens": 0, "parser": "auto", "vlm": False, "animate": False, "rpm": 0,
-            "fallback_models": "", "max_wait": 300, "crosscheck": True, "final_check": True}
+            "fallback_models": "", "max_wait": 300, "crosscheck": True, "final_check": True, "animate_quiz": False}
 
 
 def _safe_console() -> None:
@@ -74,6 +74,8 @@ def _args(argv):
     c.add_argument("--max-wait", type=float, help="longest single wait for a rate limit, seconds (default 300)")
     c.add_argument("--no-crosscheck", dest="crosscheck", action="store_false", default=None,
                    help="skip the final cross-check call that looks for hidden gaps across sections")
+    c.add_argument("--animate-quiz", action="store_true", default=None,
+                   help="write the quiz cards as GIFs (question, then the answer) instead of static images")
     c.add_argument("--no-final-check", dest="final_check", action="store_false", default=None,
                    help="skip the model calls of the final check (the zero-token checks always run)")
     c.add_argument("--animate", action="store_true", default=None, help="write GIF walkthroughs")
@@ -138,7 +140,7 @@ def main(argv=None) -> int:
     if a.cmd == "models":
         return _models(a, cfg)
     for k in ("parser", "vlm", "provider", "model", "base_url", "api_key_env", "command", "mock", "budget",
-              "chunk_tokens", "animate", "rpm", "fallback_models", "max_wait", "crosscheck", "final_check"):
+              "chunk_tokens", "animate", "rpm", "fallback_models", "max_wait", "crosscheck", "final_check", "animate_quiz"):
         v = getattr(a, k, None)
         if v is not None:
             cfg[k] = v
@@ -218,7 +220,7 @@ def main(argv=None) -> int:
     log("[4/5] Rendering diagrams" + (" and animations" if cfg["animate"] else "") + " ...")
     meta = {"version": __version__, "provider": provider.name, "model": provider.model if provider.enabled else "",
             "usage": provider.usage.as_dict(), "plan": pl, "answers": getattr(a, "answers", None),
-            "scope": ", ".join(getattr(a, "section", None) or [])}
+            "scope": ", ".join(getattr(a, "section", None) or []), "animate_quiz": bool(cfg["animate_quiz"])}
     guide = assemble.build(doc, facts, out, spec, meta, bool(cfg["animate"]))
     (work / "run.json").write_text(json.dumps({"provider": provider.name, "model": provider.model,
                                                "usage": provider.usage.as_dict(), "calls": provider.usage.log,

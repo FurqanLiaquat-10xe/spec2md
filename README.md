@@ -63,8 +63,32 @@ A dense state machine is drawn as one small figure per event:
 
 <img src="docs/images/hypervisor-register-hstatus.svg" alt="hstatus bit fields" width="100%">
 
-**Self-check quiz**: 5 of the 44 multiple-choice questions generated for this chapter (all in the guide and in
-`quiz.csv`). Each answer is a fact that passed the final check against the spec, with its page:
+**Self-check quiz**: 44 multiple-choice questions generated for this chapter (in the guide and in `quiz.csv`).
+A few are drawn as cards with the answer and its spec page; a scenario card also shows the path on the state
+machine (`--animate-quiz` makes them GIFs: the question first, then the answer).
+
+<img src="docs/images/hypervisor-quiz-scenario.png" alt="Quiz card: a two-step privilege-mode scenario, the answer VS-mode and the path on the state machine" width="100%">
+
+| Priority order | Register bits |
+|---|---|
+| <img src="docs/images/hypervisor-quiz-priority.png" alt="Quiz card: HS-mode interrupt priority order" width="420"> | <img src="docs/images/hypervisor-quiz-register.png" alt="Quiz card: which bits of hstatus hold HUPMM" width="420"> |
+
+How the questions are made: only facts that pass the final check are asked about, and the wrong options are
+other facts of the same kind.
+
+```mermaid
+flowchart LR
+  A[Spec PDF] --> B["Extracted facts<br/>transitions, dependencies, errors,<br/>priorities, register fields"]
+  B --> C{"Final check<br/>against the cited spec lines"}
+  C -- "wrong or unsupported" --> X["Listed in the final check,<br/>never asked"]
+  C -- ok --> D[One question per fact]
+  B --> E["Wrong options:<br/>other facts of the same kind"]
+  D --> F["Shuffle; drop options<br/>that are also right"]
+  E --> F
+  F --> G["Guide quiz section,<br/>quiz.csv, quiz card images"]
+```
+
+<details><summary>5 sample questions as text (answers checked against the spec)</summary>
 
 1. (Scenario) Start in `VU-mode`. First, a trap is delegated by medeleg/mideleg and further by hedeleg/hideleg.
    Then a trap is not delegated by medeleg/mideleg. Which mode is the hart in now?<br>
@@ -83,6 +107,8 @@ A dense state machine is drawn as one small figure per event:
 5. (Register) Which bit of `hip` holds `SGEIP`?<br>
    A. 10 · B. 2 · C. 12 · D. 6
    <details><summary>Answer</summary>C. Bit 12 (p.163, §15.2.3)</details>
+
+</details>
 
 ### Timing diagrams
 
@@ -220,8 +246,8 @@ hidden_info.csv        hidden information: finding, why it matters, question, sc
 scenarios.csv          verification scenarios the spec implies but never lists, linked to the open questions
 quiz.csv               multiple-choice questions (A-D, answer, explanation, spec page) for a quiz tool
 facts.json             all extracted facts with citations (the contract for other tools)
-assets/diagrams/       SVG: interface, architecture, state machines, timing, registers, dependencies
-assets/animations/     GIF: FSM golden path, transaction flow, timing cursor (--animate)
+assets/diagrams/       SVG: interface, architecture, state machines, timing, registers, dependencies; PNG quiz cards
+assets/animations/     GIF: FSM golden path, transaction flow, timing cursor (--animate); quiz cards (--animate-quiz)
 .spec2md/              parsed document, model-answer cache, run log with token counts
 ```
 
@@ -345,6 +371,7 @@ Put defaults in `spec2md.toml` (see `spec2md.example.toml`). Useful flags:
 | `--parser` | auto | `docling` if installed, else `basic` |
 | `--vlm` | off | Docling's VLM pipeline for scanned or messy PDFs |
 | `--animate` | off | Write GIF walkthroughs |
+| `--animate-quiz` | off | Write the quiz cards as GIFs (question, then the answer) instead of static images |
 | `--dry-run` | | Show the plan and token estimate only |
 | `--no-cache` | | Ignore cached answers |
 

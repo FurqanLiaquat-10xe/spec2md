@@ -549,6 +549,17 @@ def build(doc: SpecDoc, facts: dict, out: Path, spec: Path, meta: dict, do_anima
         W.w("Multiple-choice questions on situations from the spec. Every right answer is a cited fact that passed the "
             f"final check ({ref('Final Check Against the Spec')}); the wrong options are other facts of the same kind. "
             "Also in [`quiz.csv`](quiz.csv) for a quiz tool.", "")
+        if quiz:  # a few cards, one per kind with a walked scenario first: static images, GIFs with --animate-quiz
+            gif = bool(meta.get("animate_quiz"))
+            byname = {m.get("name"): m for m in fsms}
+            cards = [next((x for x in quiz if x["kind"] == k), None) for k in ("Scenario", "Priority", "Register", "Cause and effect")]
+            shown = []
+            for x in [c for c in cards if c]:
+                g = anim.quiz_card(x, out / "assets" / ("animations" if gif else "diagrams") / f"quiz-{x['id']}.{'gif' if gif else 'png'}",
+                                   W.cite(x["s"], plain=True), byname.get((x.get("walk") or {}).get("fsm")), gif)
+                if g:
+                    shown.append(f'<img src="{g.relative_to(out).as_posix()}" alt="Quiz card {x["id"]}: {esc(x["kind"])}" width="100%">')
+            W.w(*[line for img in shown for line in (img, "")])
         for x in quiz:
             W.w(f"**{x['id']}** ({x['kind']}) {x['q']}", "", *[f"- {'ABCD'[i]}. {esc(o)}" for i, o in enumerate(x["opts"])], "",
                 f"<details><summary>Answer</summary>{'ABCD'[x['ans']]}. {esc(x['why'])} {W.cite(x['s'])}</details>", "")

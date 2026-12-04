@@ -85,3 +85,44 @@ def timing_gif(wd: dict, out: Path, colors=None) -> Path | None:
         frames.append(D.timing(wd, cursor=c, caption=notes[c], colors=colors).to_image())
         durations.append(1700 if c in xf else 1100)
     return save_gif(frames, out, durations)
+
+
+def quiz_card(q: dict, out: Path, cite: str = "", fsm: dict | None = None, animate: bool = False) -> Path | None:
+    """A quiz card image. Static (.png): the answer, with the walked path on the state machine for state-machine
+    questions. Animated (.gif): the question, then a token walking the path, then the answer; the card stays on top
+    so the question is readable the whole time."""
+    from PIL import Image
+    walk = q.get("walk")
+    sub = None
+    if walk and fsm:  # every state for context, but only the transitions the question walks
+        sub = {"name": fsm.get("name"), "states": fsm["states"], "tr": walk["tr"], "path": walk["path"], "reset": ""}
+    w = max(900, D.fsm(sub).w) if sub else 900  # the card spans the state machine drawn under it
+    ask, ans = D.quiz_card(q, False, cite, w), D.quiz_card(q, True, cite, w)
+    shots = [(ask, None, 3200)]
+    if sub:
+        shots[0] = (ask, D.fsm(sub, hl_state=walk["path"][0], caption=f"Start in {walk['path'][0]}"), 3200)
+        for i, t in enumerate(sub["tr"]):
+            move = f"{t['f']} → {t['t']}   when {t.get('c', '')}"
+            for dot in (0.2, 0.5, 0.8):
+                shots.append((ask, D.fsm(sub, hl_state=t["f"], hl_edge=i, dot=dot, caption=move), MOVE_MS if dot < 0.8 else MOVE_MS * 4))
+        end = walk["path"][-1]
+        shots.append((ans, D.fsm(sub, hl_state=end, caption=f"Ends in {end}"), 4500))
+    else:
+        shots.append((ans, None, 4500))
+    if not animate:
+        shots = shots[-1:]
+    imgs = [(c.to_image(), f.to_image() if f is not None else None, ms) for c, f, ms in shots]
+    w = max(max(c.width, f.width if f else 0) for c, f, _ in imgs)
+    h = max(c.height for c, _, _ in imgs) + max((f.height for _, f, _ in imgs if f), default=0)
+    frames = []
+    for c, f, _ in imgs:
+        fr = Image.new("RGB", (w, h), "white")
+        fr.paste(c, ((w - c.width) // 2, 0))
+        if f is not None:
+            fr.paste(f, ((w - f.width) // 2, h - f.height))
+        frames.append(fr)
+    if not animate:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        frames[0].save(out, optimize=True)
+        return out
+    return save_gif(frames, out, [ms for _, _, ms in imgs])

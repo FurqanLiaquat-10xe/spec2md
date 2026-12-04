@@ -1033,3 +1033,43 @@ def dependencies(nodes: list[dict], edges: list[dict], title: str = "Dependencie
     sc.line([(lx + 10, ly - 4), (lx + 40, ly - 4)], "#a0a8b3", 1.3, dash="4 4", arrow=True)
     sc.text(lx + 46, ly, "inferred from co-mention (check)", 10.5, MUTED)
     return sc
+
+
+# ---------------------------------------------------------------------------
+# Quiz card: one multiple-choice question; with reveal, the right option is green and the source is shown
+# ---------------------------------------------------------------------------
+def quiz_card(q: dict, reveal: bool = False, cite: str = "", w: float = 900) -> Scene:
+    plain = lambda s: re.sub(r"[`*]", "", s or "")  # noqa: E731
+    ql = _wrap(plain(q["q"]), (w - 64) * 0.86, 16, 4)  # drawn bold: wrap narrower than the regular-width measure
+    ol = [_wrap(plain(o), w - 120, 14, 2) for o in q["opts"]]
+    why = _wrap(plain(q.get("why", "")), w - 64, 13, 2) if reveal else []
+    oh = [22 + 18 * len(x) for x in ol]
+    h = 64 + 24 * len(ql) + 16 + sum(oh) + 10 * len(ol) + 30 + 19 * 2 + 14  # same height with and without the answer
+    sc = Scene(w, h)
+    sc.rect(0, 0, w, 44, fill=INK)
+    sc.text(24, 28, f"Self-check quiz · {q.get('id', '')} · {q.get('kind', '')}", 15, WHITE, bold=True)
+    sc.text(w - 24, 28, "answer" if reveal else "what do you think?", 13, tint(HILITE, 0.2) if not reveal else tint(GREEN, 0.5), "end")
+    y = 72
+    for line in ql:
+        sc.text(32, y, line, 16, INK, bold=True)
+        y += 24
+    y += 6
+    for i, (lines, hh) in enumerate(zip(ol, oh)):
+        right = reveal and i == q["ans"]
+        fade = reveal and not right
+        sc.rect(32, y, w - 64, hh, fill=tint(GREEN, 0.82) if right else PANEL, stroke=GREEN if right else GRID,
+                sw=2.5 if right else 1, rx=8)
+        sc.circle(56, y + hh / 2, 13, fill=GREEN if right else (WHITE if fade else BLUE), stroke=GRID if fade else None)
+        sc.text(56, y + hh / 2 + 5, "✓" if right else "ABCD"[i], 13, WHITE if not fade else MUTED, "middle", bold=True)
+        for k, line in enumerate(lines):
+            sc.text(82, y + hh / 2 + 5 - 9 * (len(lines) - 1) + 18 * k, line, 14, MUTED if fade else INK)
+        y += hh + 10
+    if reveal:
+        y += 14
+        for line in why:
+            sc.text(32, y, line, 13, INK)
+            y += 19
+        sc.text(32, y + 6, f"Source: {cite}" if cite else "", 12, MUTED, italic=True)
+    else:
+        sc.text(32, y + 10, "Pick an answer; it appears in a moment.", 12, MUTED, italic=True)
+    return sc

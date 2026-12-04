@@ -692,6 +692,10 @@ Read the spec outside-in instead of front to back.
 
 Multiple-choice questions on situations from the spec. Every right answer is a cited fact that passed the final check ([section 20](#20-final-check-against-the-spec)); the wrong options are other facts of the same kind. Also in [`quiz.csv`](quiz.csv) for a quiz tool.
 
+<img src="assets/diagrams/quiz-Q-06.png" alt="Quiz card Q-06: Scenario" width="100%">
+
+<img src="assets/diagrams/quiz-Q-09.png" alt="Quiz card Q-09: Cause and effect" width="100%">
+
 **Q-01** (State machine) In **Ingress FSM**, it is in `IDLE` and this happens: in_valid asserted. Which state is it in next?
 
 - A. `IDLE`
