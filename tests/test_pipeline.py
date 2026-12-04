@@ -108,10 +108,10 @@ def test_cli_end_to_end_with_mock_and_cache(tmp_path):
         assert needle in md, needle
     assert (out / "assets" / "animations" / "fsm-Ingress_FSM.gif").stat().st_size < 1_000_000
     run1 = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))["usage"]
-    assert run1["calls"] == 3  # 2 chunks + 1 cross-check
+    assert run1["calls"] == 4  # 2 chunks + 1 cross-check + 1 final check
     cli.main(args)  # second run: everything from cache
     run2 = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))["usage"]
-    assert run2["calls"] == 0 and run2["cache_hits"] == 3
+    assert run2["calls"] == 0 and run2["cache_hits"] == 4
 
 
 def test_no_model_run(tmp_path):
@@ -146,7 +146,7 @@ def test_openai_compatible_http_path(tmp_path):
         assert cli.main(["convert", str(PDF), "-o", str(out), "--provider", "openai", "--model", "test",
                          "--base-url", f"http://127.0.0.1:{srv.server_port}/v1"]) == 0
         usage = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))["usage"]
-        assert usage == {"calls": 3, "cache_hits": 0, "tokens_in": 300, "tokens_out": 150, "estimated": False}
+        assert usage == {"calls": 4, "cache_hits": 0, "tokens_in": 400, "tokens_out": 200, "estimated": False}
         assert "Ingress FSM" in (out / "SPEC_GUIDE.md").read_text(encoding="utf-8")
     finally:
         srv.shutdown()

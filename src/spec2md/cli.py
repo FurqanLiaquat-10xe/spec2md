@@ -9,11 +9,11 @@ import time
 import tomllib
 from pathlib import Path
 
-from . import __version__, analysis, assemble, deterministic, extract, ingest, llm
+from . import __version__, analysis, assemble, deterministic, extract, ingest, llm, verify
 
 DEFAULTS = {"provider": "none", "model": "", "base_url": "", "api_key_env": "", "command": "", "mock": "",
             "budget": 60000, "chunk_tokens": 0, "parser": "auto", "vlm": False, "animate": False, "rpm": 0,
-            "fallback_models": "", "max_wait": 300, "crosscheck": True}
+            "fallback_models": "", "max_wait": 300, "crosscheck": True, "final_check": True}
 
 
 def _safe_console() -> None:
@@ -74,6 +74,8 @@ def _args(argv):
     c.add_argument("--max-wait", type=float, help="longest single wait for a rate limit, seconds (default 300)")
     c.add_argument("--no-crosscheck", dest="crosscheck", action="store_false", default=None,
                    help="skip the final cross-check call that looks for hidden gaps across sections")
+    c.add_argument("--no-final-check", dest="final_check", action="store_false", default=None,
+                   help="skip the model calls of the final check (the zero-token checks always run)")
     c.add_argument("--animate", action="store_true", default=None, help="write GIF walkthroughs")
     c.add_argument("--answers", help="a hidden_info.csv with your Answer/Status columns filled in (answers in the output "
                                      "folder's own hidden_info.csv are kept automatically)")
@@ -136,7 +138,7 @@ def main(argv=None) -> int:
     if a.cmd == "models":
         return _models(a, cfg)
     for k in ("parser", "vlm", "provider", "model", "base_url", "api_key_env", "command", "mock", "budget",
-              "chunk_tokens", "animate", "rpm", "fallback_models", "max_wait", "crosscheck"):
+              "chunk_tokens", "animate", "rpm", "fallback_models", "max_wait", "crosscheck", "final_check"):
         v = getattr(a, k, None)
         if v is not None:
             cfg[k] = v
@@ -209,6 +211,8 @@ def main(argv=None) -> int:
     analysis.run(doc, facts, provider if provider.enabled else None, bool(cfg["crosscheck"]), log=log)
     log(f"      {len(facts['requirements'])} requirements, {len(facts['relations'])} dependencies, "
         f"{len(facts['errors'])} error conditions, {len(facts['gaps'])} gaps")
+    log("      final check: tallying every fact and finding with the spec text it cites ...")
+    verify.run(doc, facts, provider if provider.enabled and cfg["final_check"] and not facts.get("pending") else None, log=log)
     (out / "facts.json").write_text(json.dumps(facts, indent=1, ensure_ascii=False), encoding="utf-8")
 
     log("[4/5] Rendering diagrams" + (" and animations" if cfg["animate"] else "") + " ...")

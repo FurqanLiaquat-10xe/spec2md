@@ -507,3 +507,112 @@ def scenarios(facts: dict, g: dict, gaps: list[dict]) -> list[dict]:
             f"Run the main flow ({' → '.join(main['path'])}) and interrupt it at each step by {', '.join(how)}; then run it again.",
             "Recovery from an interrupted operation is where stale state and lost data appear.", main["path"][:3], main["s"][:1])
     return out
+
+
+def _plain(t: str) -> str:
+    return re.sub(r"[`\s]+", " ", t or "").strip().lower()
+
+
+def mcqs(facts: dict) -> list[dict]:
+    """Multiple-choice questions to test understanding of the spec. Every right answer is a cited fact that passed the
+    final check ("chk" unset); the wrong options are other facts of the same kind, so they look plausible."""
+    out: list[dict] = []
+    ok = [x for x in facts.get("relations", []) if not x.get("chk") and (x.get("src") == "model" or x.get("conf") == "high")]
+
+    def add(kind, q, right, wrong, s, why, cap):
+        h = int(hashlib.md5(q.encode()).hexdigest(), 16)
+        r = _plain(right)  # an option that contains the answer (or is contained in it) would also be right
+        pool = sorted({w for w in wrong if w and _plain(w) not in r and r not in _plain(w)})
+        if len(pool) < 2 or sum(x["kind"] == kind for x in out) >= cap:
+            return
+        opts = [pool[(h + i) % len(pool)] for i in range(min(3, len(pool)))]
+        k = h % (len(opts) + 1)
+        opts.insert(k, right)
+        out.append({"kind": kind, "q": q, "opts": opts, "ans": k, "why": why, "s": list(s or [])[:3]})
+
+    # 1. state machines: one step, then two steps along the main path (a scenario)
+    for m in facts.get("fsm", []):
+        name, states = m.get("name") or "the state machine", [s["n"] if isinstance(s, dict) else s for s in m.get("states", [])]
+        trs = [t for t in m.get("tr", []) if t.get("c") and not t.get("chk")]
+        by = defaultdict(list)
+        for t in trs:
+            by[(t["f"], t["c"].lower())].append(t)
+        uniq = [t for t in trs if len({x["t"] for x in by[(t["f"], t["c"].lower())]}) == 1]
+        asked = set()
+        for t in uniq:
+            if (t["c"].lower(), t["t"]) in asked:  # "trap not delegated -> M-mode" from every mode is one question
+                continue
+            asked.add((t["c"].lower(), t["t"]))
+            add("State machine", f"In **{name}**, it is in `{t['f']}` and this happens: {t['c']}. Which state is it in next?",
+                f"`{t['t']}`", [f"`{s}`" for s in states], t.get("s"), f"`{t['f']}` → `{t['t']}` when {t['c']}.", 10)
+        step = {(t["f"], t["t"]): t for t in uniq}
+        p = m.get("path") or []
+        for a, b, c in zip(p, p[1:], p[2:]):
+            if (a, b) in step and (b, c) in step:
+                t1, t2 = step[(a, b)], step[(b, c)]
+                add("Scenario", f"In **{name}**, start in `{a}`. First: {t1['c']}. Then: {t2['c']}. Which state is it in now?",
+                    f"`{c}`", [f"`{s}`" for s in states], (t1.get("s") or [])[:1] + (t2.get("s") or [])[:1],
+                    f"`{a}` → `{b}` → `{c}`.", 5)
+    # 2. cause and effect: what an event or field does; what can raise an error
+    eff = defaultdict(set)
+    for x in ok:
+        eff[x["a"]].add(x["b"])
+    for x in ok:
+        a, b = short_name(x["a"]), short_name(x["b"])
+        when = f" (when {x['when']})" if x.get("when") and _plain(x["when"]) not in _plain(x["a"]) else ""
+        add("Cause and effect", f"Which of these does `{a}`{when} do, according to the spec?", f"It {x['r']} `{b}`",
+            [f"It {y['r']} `{short_name(y['b'])}`" for y in ok if y["b"] not in eff[x["a"]]], x.get("s"),
+            f"`{a}` {x['r']} `{b}`{when}.", 10)
+    causes = defaultdict(set)
+    for x in ok:
+        if re.search(r"exception|fault|error|illegal", x["b"], re.I):
+            causes[x["b"]].add(x["a"])
+    for x in ok:
+        if x["a"] in causes.get(x["b"], ()) and not any(f"`{short_name(x['b'])}`?" in y["q"] for y in out):
+            add("Error", f"Which of these can cause `{short_name(x['b'])}`?", f"`{short_name(x['a'])}`",
+                [f"`{short_name(y['a'])}`" for y in ok if y["a"] not in causes[x["b"]]], x.get("s"),
+                f"`{short_name(x['a'])}` {x['r']} `{short_name(x['b'])}`" + (f" when {x['when']}" if x.get("when") else "") + ".", 4)
+    errs = [e for e in facts.get("errors", []) if e.get("report") and not e.get("chk")]
+    for e in errs:
+        add("Error", f"How is `{e['n']}` reported?", e["report"], [x["report"] for x in errs if x["report"] != e["report"]],
+            e.get("s"), f"Detected when {e.get('detect') or 'not stated'}; reported by {e['report']}.", 8)
+    # 3. priorities: a stated order of three or more, then single pairs
+    # only real orderings ("VS CSRs take over supervisor CSRs" is not one), with names short enough to read as options
+    prio = [p for p in facts.get("model_prio", []) if p.get("hi") and p.get("lo") and not p.get("chk")
+            and max(len(p["hi"]), len(p["lo"])) <= 60 and re.search(r"priorit|precedence|higher|lower|first|before|wins", p.get("t", ""), re.I)]
+    nxt, in_chain = {p["hi"]: p for p in prio}, set()
+    for p in prio:
+        chain = [p["hi"]]
+        while chain[-1] in nxt and nxt[chain[-1]]["lo"] not in chain:
+            chain.append(nxt[chain[-1]]["lo"])
+        if len(chain) >= 3 and p["hi"] not in {q["lo"] for q in prio}:
+            in_chain |= set(zip(chain, chain[1:]))
+            sw = lambda i: chain[:i] + [chain[i + 1], chain[i]] + chain[i + 2:]  # noqa: E731
+            add("Priority", f"All of {', '.join(f'`{c}`' for c in sorted(chain))} apply at once. In what order are they "
+                "handled (highest first)?", " > ".join(chain), [" > ".join(o) for o in (sw(0), sw(len(chain) - 2), chain[::-1])],
+                p.get("s"), "Stated order: " + " > ".join(chain) + ".", 4)
+    for p in [p for p in prio if (p["hi"], p["lo"]) not in in_chain]:
+        add("Priority", f"`{p['hi']}` and `{p['lo']}` both apply. Which one wins?", f"`{p['hi']}`",
+            [f"`{p['lo']}`", "Neither: the spec gives no order"], p.get("s"), p.get("t") or f"`{p['hi']}` before `{p['lo']}`.", 6)
+    # 4. registers and signals: bit positions, access, direction and width
+    accs = sorted({f["acc"] for r in facts.get("registers", []) for f in r.get("fields", []) if f.get("acc")})
+    for r in facts.get("registers", []):
+        fs = [f for f in r.get("fields", []) if not RESERVED.match(f["n"]) and isinstance(f.get("msb"), int)]
+        if len({f["n"] for f in fs}) != len(fs) or len(fs) < 3:
+            continue
+        bits = lambda f: f"[{f['msb']}]" if f["msb"] == f["lsb"] else f"[{f['msb']}:{f['lsb']}]"  # noqa: E731
+        reg = short_name(f"{r['n']}.x")[:-2]
+        for f in fs[:2]:
+            add("Register", f"Which bits of `{reg}` hold `{f['n']}`?", bits(f), [bits(g) for g in fs if g is not f],
+                r.get("s"), f"`{reg}.{f['n']}` is bits {bits(f)}.", 10)
+        for f in [f for f in fs if f.get("acc")][:1]:
+            add("Register", f"What access does `{reg}.{f['n']}` have?", f["acc"], accs, r.get("s"),
+                f"`{reg}.{f['n']}` is {f['acc']}.", 5)
+    sigs = [s for s in facts.get("signals", []) if s.get("dir") and s.get("w")]
+    combos = {f"{s['dir']}, {s['w']} bit(s)" for s in sigs} | {f"{d}, {s['w']} bit(s)" for s in sigs for d in ("IN", "OUT")}
+    for s in sigs:
+        add("Interface", f"What are the direction and width of `{s['n']}`?", f"{s['dir']}, {s['w']} bit(s)", combos,
+            s.get("s"), f"`{s['n']}`: {s['dir']}, {s['w']} bit(s).", 4)
+    for i, x in enumerate(out, 1):
+        x["id"] = f"Q-{i:02d}"
+    return out

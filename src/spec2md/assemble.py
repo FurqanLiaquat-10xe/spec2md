@@ -24,8 +24,8 @@ TOPICS = [("reset", "Reset"), ("backpressure", "Backpressure / stalls"), ("error
 SECTIONS = ["5-Minute TL;DR", "Glossary", "Design Intent", "External Interface", "Architecture & Data Flow",
             "Operation Walkthrough", "State Machines", "Timing & Protocols", "Dependencies & Interactions",
             "Errors & Priorities", "Unhappy Paths", "Signal Reference", "Register Map", "Requirements",
-            "Hidden Information & Open Questions", "Verification Scenarios", "Learning Path", "Self-Check Questions",
-            "Coverage & Traceability"]
+            "Hidden Information & Open Questions", "Verification Scenarios", "Learning Path", "Self-Check Quiz",
+            "Coverage & Traceability", "Final Check Against the Spec"]
 SEV_ORDER = {"high": 0, "medium": 1, "low": 2}
 
 
@@ -143,6 +143,8 @@ def build(doc: SpecDoc, facts: dict, out: Path, spec: Path, meta: dict, do_anima
     graph = INS.build_graph(facts)
     walk = INS.walkthrough(facts, graph, gaps)
     scen = INS.scenarios(facts, graph, gaps)
+    quiz = INS.mcqs(facts)
+    fc = facts.get("final_check") or {}
     imp = INS.impact(facts, graph)
     rels_by = defaultdict(list)
     for x in facts.get("relations", []):
@@ -197,6 +199,12 @@ def build(doc: SpecDoc, facts: dict, out: Path, spec: Path, meta: dict, do_anima
                    + (f"; {n_ans} answered" if n_ans else ""))
     if scen:
         pts.append(f"{len(scen)} verification scenarios the spec implies but does not list ({ref('Verification Scenarios')})")
+    if quiz:
+        pts.append(f"{len(quiz)} multiple-choice questions to test your understanding ({ref('Self-Check Quiz')})")
+    if fc:
+        pts.append(f"Final check against the spec: {fc.get('claims', 0)} facts checked, "
+                   f"{sum(p['sev'] != 'low' for p in fc.get('problems', []))} problems found "
+                   f"({ref('Final Check Against the Spec')})")
     if pts:
         W.w(*[f"- {p}" for p in pts], "")
 
@@ -535,10 +543,15 @@ def build(doc: SpecDoc, facts: dict, out: Path, spec: Path, meta: dict, do_anima
         f"8. **Reference only:** registers and detailed tables; in the spec: {secs_matching(r'register|csr|memory map|address')}.", "")
 
     # 18 Self-check ---------------------------------------------------------
-    head(W, "Self-Check Questions")
-    qs = _questions(facts)
-    if qs:
-        W.w(*[f"{i + 1}. {q}\n   <details><summary>Answer</summary>{a} {W.cite(s)}</details>" for i, (q, a, s) in enumerate(qs)], "")
+    head(W, "Self-Check Quiz")
+    if quiz:
+        (out / "quiz.csv").write_text(_quiz_csv(quiz, lambda ids: W.cite(ids, plain=True)), encoding="utf-8")
+        W.w("Multiple-choice questions on situations from the spec. Every right answer is a cited fact that passed the "
+            f"final check ({ref('Final Check Against the Spec')}); the wrong options are other facts of the same kind. "
+            "Also in [`quiz.csv`](quiz.csv) for a quiz tool.", "")
+        for x in quiz:
+            W.w(f"**{x['id']}** ({x['kind']}) {x['q']}", "", *[f"- {'ABCD'[i]}. {esc(o)}" for i, o in enumerate(x["opts"])], "",
+                f"<details><summary>Answer</summary>{'ABCD'[x['ans']]}. {esc(x['why'])} {W.cite(x['s'])}</details>", "")
     else:
         W.w("_Not enough facts to generate questions._", "")
 
@@ -565,6 +578,33 @@ def build(doc: SpecDoc, facts: dict, out: Path, spec: Path, meta: dict, do_anima
     uncited = [p for p in range(1, (doc.pages or 0) + 1) if p not in W.used_pages]
     if uncited and len(uncited) < (doc.pages or 0):
         W.w(f"Pages with no fact in this guide: {_ranges(uncited)}.", "")
+
+    # 20 Final check ---------------------------------------------------------
+    head(W, "Final Check Against the Spec")
+    if fc:
+        probs = sorted((p for p in fc.get("problems", []) if p["sev"] != "low"), key=lambda p: SEV_ORDER.get(p["sev"], 3))
+        notes = [p for p in fc.get("problems", []) if p["sev"] == "low"]
+        W.w("Before this guide was written, every dependency, transition, priority and error, every register layout and "
+            "every quoted or \"no rule found\" finding was checked against the spec text it cites. Facts found wrong or "
+            "unsupported are listed here and left out of the quiz; check them in the spec before relying on them.", "",
+            "| Check | Result |", "|---|---|",
+            f"| Facts checked | {fc.get('claims', 0)} |",
+            f"| Checked by the model against the cited lines | " + (f"{fc['ok']} ok, {fc['wrong']} wrong, {len(fc['unclear'])} unclear |"
+                                                                   if fc.get("model") else "not run (no model, or no answer) |"),
+            f"| Problems | {len(probs)} ({', '.join(f'{v} {k}' for k, v in Counter(p['sev'] for p in probs).items()) or 'none'}) |",
+            f"| Notes (citation points elsewhere, finding probably an extraction miss) | {len(notes)} |", "")
+        if probs:
+            W.w("| Severity | Kind | Fact or finding | Problem | Source |", "|---|---|---|---|---|",
+                *[f"| {p['sev']} | {p['kind']} | {esc(p['what'])} | {esc(p['issue'])} | {W.cite(p['s'])} |" for p in probs], "")
+        if notes:
+            W.w(f"<details><summary>{len(notes)} notes</summary>", "", "| Kind | Fact or finding | Note | Source |", "|---|---|---|---|",
+                *[f"| {p['kind']} | {esc(p['what'])} | {esc(p['issue'])} | {W.cite(p['s'])} |" for p in notes], "", "</details>", "")
+        if fc.get("unclear"):
+            W.w(f"<details><summary>{len(fc['unclear'])} facts the cited lines do not settle (check by hand)</summary>", "",
+                "| Kind | Fact | Model's note | Source |", "|---|---|---|---|",
+                *[f"| {u['kind']} | {esc(u['what'])} | {esc(u['why'])} | {W.cite(u['s'])} |" for u in fc["unclear"]], "", "</details>", "")
+    else:
+        W.w("_Final check not run._", "")
 
     guide = out / "SPEC_GUIDE.md"
     guide.write_text("\n".join(W.md).rstrip() + "\n", encoding="utf-8")
@@ -656,27 +696,13 @@ def _same_issue(a: dict, b: dict) -> bool:
     return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= 0.3
 
 
-def _questions(f: dict) -> list[tuple[str, str, list]]:
-    qs = []
-    for m in f.get("fsm", [])[:3]:
-        if m.get("reset"):
-            qs.append((f"What is the reset state of **{m.get('name') or 'the FSM'}**?", f"`{m['reset']}`", m["s"][:1]))
-        for t in m["tr"][:2]:
-            if t.get("c"):
-                qs.append((f"In **{m.get('name')}**, from `{t['f']}`, what happens when {esc(t['c'])}?", f"It goes to `{t['t']}`.", t.get("s", [])))
-    for x in [x for x in f.get("relations", []) if x.get("conf") == "high"][:4]:
-        qs.append((f"What does `{x['a']}` do to `{x['b']}`?", f"It {x['r']} it" + (f" when {esc(x['when'])}" if x.get("when") else "")
-                   + (f", {x['cyc']} cycle(s) later" if x.get("cyc") else "") + ".", x.get("s", [])))
-    wide = [s for s in f.get("signals", []) if str(s.get("w", "")).isdigit() and int(s["w"]) > 1][:3]
-    for s in wide:
-        qs.append((f"What is the width and direction of `{s['n']}`?", f"{s['w']} bits, {s.get('dir') or '?'}", s["s"]))
-    for r in [r for r in f.get("registers", []) if r.get("off")][:2]:
-        qs.append((f"At what offset is **{r['n']}**, and what is its reset value?", f"`{r['off']}`, reset `{r.get('rst') or 'not stated'}`", r["s"]))
-    for e in f.get("errors", [])[:2]:
-        qs.append((f"How is error `{e['n']}` reported and cleared?", f"Reported via {e.get('report') or 'not stated'}; cleared: {esc(e.get('clear') or 'not stated')}", e.get("s", [])))
-    for g in f.get("glossary", [])[:2]:
-        qs.append((f"What does **{g['term']}** mean?", esc(g["meaning"]), g["s"]))
-    return qs[:15]
+def _quiz_csv(quiz: list[dict], cite) -> str:
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["ID", "Kind", "Question", "A", "B", "C", "D", "Answer", "Explanation", "Spec reference"])
+    for x in quiz:
+        w.writerow([x["id"], x["kind"], x["q"], *(x["opts"] + [""] * 4)[:4], "ABCD"[x["ans"]], x["why"], cite(x["s"])])
+    return buf.getvalue()
 
 
 def _ranges(nums: list[int]) -> str:

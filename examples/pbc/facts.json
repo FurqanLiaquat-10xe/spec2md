@@ -988,7 +988,8 @@
     28
    ],
    "conf": "high",
-   "src": "model"
+   "src": "model",
+   "chk": "unsupported"
   },
   {
    "a": "in_last",
@@ -1604,5 +1605,23 @@
    "cyc": "",
    "conf": "high"
   }
- ]
+ ],
+ "final_check": {
+  "claims": 12,
+  "model": false,
+  "ok": 0,
+  "wrong": 0,
+  "unclear": [],
+  "problems": [
+   {
+    "sev": "medium",
+    "kind": "dependency",
+    "what": "in_valid precedes in_ready when in_valid asserted, 1 cycle(s) later",
+    "issue": "the cited text does not mention 1 cycle(s).",
+    "s": [
+     28
+    ]
+   }
+  ]
+ }
 }

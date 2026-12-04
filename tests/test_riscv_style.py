@@ -204,3 +204,42 @@ def test_scenarios_and_hidden_info_for_any_spec():
             {"cat": "x", "sev": "high", "t": "Table 4 as extracted is truncated"}]
     analysis.enrich(gaps)
     assert [x["t"] for x in insights.must_know(gaps)] == ["b", "a"] and gaps[2]["cat"] == "extraction"
+
+
+def test_final_check_and_quiz():
+    """The final check catches a reversed priority, a quote not in the spec, a fact the model finds wrong and a
+    'no rule found' finding the spec does answer; the quiz never asks about a rejected fact and has one right option."""
+    from spec2md import insights, verify
+    b = DocBuilder("x.pdf", "basic")
+    b.add_heading("1 Traps", 1, 1)
+    b.add_text("Interrupts destined for HS-mode are handled in the following decreasing priority order: SEI, SSI, STI.", 1)  # 1
+    b.add_text("A trap into HS-mode sets hstatus.SPV. SRET sets V from hstatus.SPV.", 1)  # 2
+    b.add_text("When VTSR=1, an attempt in VS-mode to execute SRET raises a virtual-instruction exception.", 2)  # 3
+    doc = b.finish()
+    prio = [{"hi": "SEI", "lo": "SSI", "t": "decreasing priority", "s": [1]}, {"hi": "STI", "lo": "SSI", "t": "priority", "s": [1]}]
+    rel = [{"a": "trap into HS-mode", "r": "sets", "b": "hstatus.SPV", "s": [2], "conf": "high", "src": "model"},
+           {"a": "SRET", "r": "sets", "b": "V", "s": [2], "conf": "high", "src": "model"},
+           {"a": "SRET", "r": "clears", "b": "hstatus.SPV", "s": [2], "conf": "high", "src": "model"}]
+    gaps = [{"cat": "fsm", "sev": "medium", "s": [2], "t": "Privilege modes: no rule for `SRET` in `VS-mode` was found (found in `HS-mode`)."},
+            {"cat": "undecided", "sev": "high", "s": [2], "t": "The spec says this is not decided: “the trap vector is UNSPECIFIED here”"}]
+    facts = {"model_prio": prio, "relations": rel, "gaps": gaps, "fsm": [], "errors": [], "registers": [
+        {"n": "hstatus", "s": [2], "fields": [{"n": "A", "msb": 5, "lsb": 3}, {"n": "B", "msb": 4, "lsb": 4}]}]}
+
+    class Judge:  # the model says the third dependency (SRET clears hstatus.SPV) is wrong
+        enabled = True
+        def ask(self, system, user, max_out, tag=""):
+            return json.dumps({"r": [{"c": c, "v": "wrong" if "clears hstatus.SPV" in line else "ok", "why": "spec: SRET sets V"}
+                                     for c, line in (l.split(" ", 1) for l in user.split("CLAIMS:\n")[1].splitlines())]})
+
+    fc = verify.run(doc, facts, Judge(), log=lambda *a: None)
+    issues = " | ".join(p["issue"] for p in fc["problems"])
+    assert prio[1].get("chk") == "wrong" and not prio[0].get("chk")  # STI > SSI is reversed; "destined" is not "STI"
+    assert rel[2].get("chk") == "wrong" and fc["wrong"] == 1 and fc["ok"] >= 3
+    assert "not in the spec word for word" in issues and "overlap" in issues
+    assert gaps[0]["sev"] == "low" and "p.2" in gaps[0]["t"]  # the spec does say what SRET does in VS-mode
+
+    quiz = insights.mcqs(facts)
+    assert quiz and not any("clears `hstatus.SPV`" == q["opts"][q["ans"]] for q in quiz)
+    for q in quiz:
+        right = q["opts"][q["ans"]]
+        assert q["opts"].count(right) == 1 and all(right.lower() not in o.lower() for o in q["opts"] if o != right)

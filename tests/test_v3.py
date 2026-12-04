@@ -76,7 +76,7 @@ def test_daily_quota_switches_to_flash_lite(tmp_path, monkeypatch):
         out = tmp_path / "g"
         assert cli.main(["convert", str(PDF), "-o", str(out), "-p", "gemini", "--base-url", f"http://127.0.0.1:{srv.server_port}/v1"]) == 0
         run = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))
-        assert run["model"] == "gemini-3.8-flash-lite" and run["usage"]["calls"] == 3
+        assert run["model"] == "gemini-3.8-flash-lite" and run["usage"]["calls"] == 4
         md = (out / "SPEC_GUIDE.md").read_text(encoding="utf-8")
         assert "daily quota used up for gemini-3.8-flash; switching to gemini-3.8-flash-lite" in md
     finally:
@@ -114,7 +114,7 @@ def test_quota_exhausted_gives_partial_guide_then_resume(tmp_path, monkeypatch):
         state["open"] = True  # quota reset
         assert cli.main(args) == 0
         run = json.loads((out / ".spec2md" / "run.json").read_text(encoding="utf-8"))["usage"]
-        assert run["cache_hits"] == 1 and run["calls"] == 2  # finished chunk reused; the rest sent now
+        assert run["cache_hits"] == 1 and run["calls"] == 3  # finished chunk reused; the rest and the final check sent now
         assert "**Incomplete:**" not in (out / "SPEC_GUIDE.md").read_text(encoding="utf-8")
     finally:
         srv.shutdown()

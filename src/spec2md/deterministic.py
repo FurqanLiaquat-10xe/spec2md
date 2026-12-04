@@ -320,7 +320,7 @@ def _figure_registers(doc: SpecDoc, facts: dict) -> None:
             bits = re.search(r"bits\s+[\d:]+", name)
             name = f"{short} (standard {bits.group(0) if bits else 'portion'})"
         elif short and f"({short})" not in name:
-            name = f"{re.sub(rf'\s+{short}\b', '', name)} ({short})"
+            name = re.sub(rf"\s+{short}\b", "", name) + f" ({short})"
         reg = next((r for r in facts["registers"] if short and f"({short})" in r["n"].lower()), None) or _find_reg(facts, name)
         if reg["fields"] and max(x["msb"] or 0 for x in reg["fields"]) >= fields[0][1]:
             continue  # a field table or a wider variant already gave the layout

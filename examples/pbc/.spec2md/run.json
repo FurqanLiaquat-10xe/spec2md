@@ -2,10 +2,10 @@
  "provider": "mock",
  "model": "pbc_mock.json",
  "usage": {
-  "calls": 3,
+  "calls": 4,
   "cache_hits": 0,
-  "tokens_in": 2493,
-  "tokens_out": 1373,
+  "tokens_in": 3110,
+  "tokens_out": 1374,
   "estimated": true
  },
  "calls": [
@@ -29,7 +29,14 @@
    "in": 925,
    "out": 181,
    "s": 0.0
+  },
+  {
+   "tag": "final-check",
+   "model": "pbc_mock.json",
+   "in": 617,
+   "out": 1,
+   "s": 0.0
   }
  ],
- "seconds": 4.6
+ "seconds": 6.5
 }

@@ -8,8 +8,9 @@ diagram with each block's interface signals, colour-coded state machines, timing
 transfer cycles marked, register bitfield diagrams, a dependency graph (signals, register fields,
 states, errors), an error-handling matrix, priorities, requirements, and **hidden information**: what
 the spec leaves unstated, open or contradictory, with why it matters for verification, the question to
-ask and the scenarios it points to (also exported as `hidden_info.csv`). Then a learning path and
-self-check questions. Optional GIF walkthroughs animate the
+ask and the scenarios it points to (also exported as `hidden_info.csv`). Then a learning path, a
+multiple-choice quiz on situations from the spec, and a final check that tallies every fact and finding with
+the spec text it cites. Optional GIF walkthroughs animate the
 golden path through the state machine, the main transaction through the blocks, and the timing
 diagram cycle by cycle.
 
@@ -196,6 +197,7 @@ Output goes to `<spec>_guide/` (change with `-o`):
 SPEC_GUIDE.md          the guide
 hidden_info.csv        hidden information: finding, why it matters, question, scenarios, spec page, Answer/Status
 scenarios.csv          verification scenarios the spec implies but never lists, linked to the open questions
+quiz.csv               multiple-choice questions (A-D, answer, explanation, spec page) for a quiz tool
 facts.json             all extracted facts with citations (the contract for other tools)
 assets/diagrams/       SVG: interface, architecture, state machines, timing, registers, dependencies
 assets/animations/     GIF: FSM golden path, transaction flow, timing cursor (--animate)
@@ -279,6 +281,26 @@ All of this is worked out by code from the extracted facts (0 tokens):
 - **More checks:** when a register write takes effect, whether counters wrap or saturate, and
   interrupts with no mask or enable.
 
+### Final check and quiz
+
+Before the guide is written, every fact and finding is tallied with the spec text it cites (section 20 of
+the guide):
+
+- **Without a model (always):** the names in each fact must appear in its cited lines; cycle counts must
+  be in the cited text; a priority pair must keep the order of a "decreasing priority" list; register
+  fields must not overlap; text a finding quotes must be in the spec word for word; and a "no rule for
+  SRET in VS-mode was found" finding is downgraded when a spec sentence names both (an extraction miss,
+  not a spec gap).
+- **With a model:** each dependency, transition, priority and error is sent with the lines it cites and
+  judged ok, wrong or unclear (a few batched calls; `--no-final-check` skips them). On the Hypervisor
+  chapter it found, for example, that the spec makes `hstatus.HU` raise illegal-instruction only when HU=0,
+  and that `hip.VSSIP` is an alias of `hvip.VSSIP`, not an override.
+
+Facts found wrong are listed with what the spec says and are never used in the quiz. The quiz (section 18,
+`quiz.csv`) asks what happens next in a state machine, where a two-step scenario ends up, what an event or
+field does, what can raise an error and how it is reported, priority orders, and register bit positions.
+The wrong options are other facts of the same kind, so they look plausible; every answer cites its page.
+
 ### Closing the loop with the spec owner
 
 Send `hidden_info.csv` to the spec owner (or answer it in a review). Type the replies into the
@@ -329,11 +351,12 @@ room if they run out of output, and stops at once with a clear message on a bad 
 ## How it stays grounded
 
 - The model only sees numbered lines; every item must cite line IDs from the excerpt it was given.
-- Items with missing or invalid citations are dropped and counted (section 15 of the guide).
+- Items with missing or invalid citations are dropped and counted (Coverage & Traceability section of the guide).
 - Signal widths from text must appear in the cited lines, otherwise they become `?` plus an open question.
 - States, blocks and signals must appear in the excerpt; transitions must connect known states.
 - Table values beat text values; disagreements are listed as contradictions to ask about.
 - Timing diagrams are drawn from the text and labelled as such; compare them with the spec figure.
+- A final check tallies every fact and finding with the cited spec text before the guide is written (see above).
 
 ## Privacy
 

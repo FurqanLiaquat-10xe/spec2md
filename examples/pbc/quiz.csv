@@ -1,0 +1,18 @@
+ID,Kind,Question,A,B,C,D,Answer,Explanation,Spec reference
+Q-01,State machine,"In **Ingress FSM**, it is in `IDLE` and this happens: in_valid asserted. Which state is it in next?",`IDLE`,`WRITE`,`WAIT_DATA`,`DONE`,C,`IDLE` → `WAIT_DATA` when in_valid asserted.,p.2 §5.1
+Q-02,State machine,"In **Ingress FSM**, it is in `WAIT_DATA` and this happens: buffer has space. Which state is it in next?",`IDLE`,`WAIT_DATA`,`WRITE`,`DONE`,C,`WAIT_DATA` → `WRITE` when buffer has space.,p.2 §5.1
+Q-03,State machine,"In **Ingress FSM**, it is in `WRITE` and this happens: in_last high. Which state is it in next?",`DONE`,`ERROR`,`IDLE`,`WAIT_DATA`,A,`WRITE` → `DONE` when in_last high.,p.2 §5.1
+Q-04,State machine,"In **Ingress FSM**, it is in `DONE` and this happens: next cycle. Which state is it in next?",`ERROR`,`IDLE`,`WAIT_DATA`,`WRITE`,B,`DONE` → `IDLE` when next cycle.,p.2 §5.1
+Q-05,State machine,"In **Ingress FSM**, it is in `WRITE` and this happens: buffer overflow. Which state is it in next?",`IDLE`,`ERROR`,`WAIT_DATA`,`WRITE`,B,`WRITE` → `ERROR` when buffer overflow.,p.2 §5.1
+Q-06,Scenario,"In **Ingress FSM**, start in `IDLE`. First: in_valid asserted. Then: buffer has space. Which state is it in now?",`WAIT_DATA`,`DONE`,`ERROR`,`WRITE`,D,`IDLE` → `WAIT_DATA` → `WRITE`.,p.2 §5.1
+Q-07,Scenario,"In **Ingress FSM**, start in `WAIT_DATA`. First: buffer has space. Then: in_last high. Which state is it in now?",`DONE`,`ERROR`,`IDLE`,`WAIT_DATA`,A,`WAIT_DATA` → `WRITE` → `DONE`.,p.2 §5.1
+Q-08,Scenario,"In **Ingress FSM**, start in `WRITE`. First: in_last high. Then: next cycle. Which state is it in now?",`WAIT_DATA`,`WRITE`,`IDLE`,`DONE`,C,`WRITE` → `DONE` → `IDLE`.,p.2 §5.1
+Q-09,Cause and effect,"Which of these does `in_last` do, according to the spec?",It precedes `dma_req`,It clears `STATUS.COUNT`,It enables `in_ready`,It sets `STATUS.OVF`,A,`in_last` precedes `dma_req`.,p.2 §5.2
+Q-10,Cause and effect,"Which of these does `ERROR` (when FSM enters ERROR) do, according to the spec?",It clears `STATUS.COUNT`,It enables `in_ready`,It precedes `dma_req`,It sets `STATUS.OVF`,D,`ERROR` sets `STATUS.OVF` (when FSM enters ERROR).,p.2 §5.1
+Q-11,Cause and effect,"Which of these does `ERROR` (when FSM enters ERROR) do, according to the spec?",It clears `STATUS.COUNT`,It enables `in_ready`,It precedes `dma_req`,It sets `irq_err`,D,`ERROR` sets `irq_err` (when FSM enters ERROR).,p.2 §5.1
+Q-12,Cause and effect,"Which of these does `CTRL.EN` (when CTRL.EN is 1) do, according to the spec?",It precedes `dma_req`,It enables `in_ready`,It sets `STATUS.OVF`,It sets `irq_err`,B,`CTRL.EN` enables `in_ready` (when CTRL.EN is 1).,p.2 §5.4
+Q-13,Cause and effect,"Which of these does `CTRL.FLUSH` (when software writes 1) do, according to the spec?",It clears `STATUS.COUNT`,It enables `in_ready`,It precedes `dma_req`,It sets `STATUS.OVF`,A,`CTRL.FLUSH` clears `STATUS.COUNT` (when software writes 1).,p.2 §5.4
+Q-14,Interface,What are the direction and width of `clk`?,"OUT, 1 bit(s)","OUT, 32 bit(s)","IN, 1 bit(s)","IN, 32 bit(s)",C,"`clk`: IN, 1 bit(s).",p.1 §3
+Q-15,Interface,What are the direction and width of `rst_n`?,"IN, 1 bit(s)","OUT, 1 bit(s)","OUT, 32 bit(s)","IN, 32 bit(s)",A,"`rst_n`: IN, 1 bit(s).",p.1 §3
+Q-16,Interface,What are the direction and width of `in_valid`?,"IN, 1 bit(s)","OUT, 32 bit(s)","IN, 32 bit(s)","OUT, 1 bit(s)",A,"`in_valid`: IN, 1 bit(s).",p.1 §3
+Q-17,Interface,What are the direction and width of `in_ready`?,"IN, 1 bit(s)","IN, 32 bit(s)","OUT, 1 bit(s)","OUT, 32 bit(s)",C,"`in_ready`: OUT, 1 bit(s).",p.1 §3
